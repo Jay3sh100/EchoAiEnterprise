@@ -1,0 +1,30 @@
+export const NAV_ITEMS = [
+  { id: 'nav-executive', label: 'Mission Control', icon: 'Globe', href: '/executive', badge: 0 },
+  { id: 'nav-agents', label: 'AI Workforce', icon: 'Bot', href: '/agents', badge: 0 },
+  { id: 'nav-automation', label: 'Workflow Studio', icon: 'Zap', href: '/automation', badge: 0 },
+  { id: 'nav-integrations', label: 'Integration Hub', icon: 'Network', href: '/integrations', badge: 0 },
+  { id: 'nav-copilot', label: 'AI Copilot', icon: 'Sparkles', href: '/copilot', badge: 0 },
+  { id: 'nav-dashboard', label: 'Dashboard', icon: 'LayoutDashboard', href: '/organization/dashboard', badge: 0 },
+  { id: 'nav-projects', label: 'Projects', icon: 'FolderKanban', href: '/projects', badge: 0 },
+  { id: 'nav-workspaces', label: 'Workspaces', icon: 'LayoutGrid', href: '/workspaces', badge: 0 },
+  { id: 'nav-teams', label: 'Teams', icon: 'Users', href: '/teams', badge: 0 },
+  { id: 'nav-roles', label: 'Roles', icon: 'Shield', href: '/organization/roles', badge: 0 },
+  { id: 'nav-ai-platform', label: 'AI Platform', icon: 'BrainCircuit', href: '/settings/ai-platform', badge: 0 },
+  { id: 'nav-meetings', label: 'Meetings', icon: 'Video', href: '/meetings', badge: 0 },
+  { id: 'nav-documents', label: 'Documents', icon: 'FileText', href: '/documents', badge: 0 },
+  { id: 'nav-requirements', label: 'Requirements', icon: 'Compass', href: '/requirements', badge: 0 },
+  { id: 'nav-decisions', label: 'Decisions', icon: 'ShieldCheck', href: '/decisions', badge: 0 },
+  { id: 'nav-health', label: 'Project Health', icon: 'Activity', href: '/health', badge: 0 },
+  { id: 'nav-risks', label: 'Risk Intelligence', icon: 'ShieldAlert', href: '/risks', badge: 0 },
+  { id: 'nav-intelligence', label: 'Intelligence Engine', icon: 'BrainCircuit', href: '/intelligence', badge: 0 },
+  { id: 'nav-analytics', label: 'Analytics', icon: 'BarChart3', href: '/analytics', badge: 0 },
+  { id: 'nav-settings', label: 'Settings', icon: 'Settings', href: '/settings', badge: 0 },
+];
+
+export const PROJECT_NAV_ITEMS = [
+  { id: 'nav-proj-overview', label: 'Overview', icon: 'LayoutDashboard', href: '/projects/:projectId', badge: 0 },
+  { id: 'nav-proj-copilot', label: 'AI Copilot', icon: 'Sparkles', href: '/projects/:projectId/copilot', badge: 0 },
+  { id: 'nav-proj-intelligence', label: 'Intelligence Engine', icon: 'BrainCircuit', href: '/projects/:projectId/intelligence', badge: 0 },
+  { id: 'nav-analytics', label: 'Analytics', icon: 'BarChart3', href: '/analytics', badge: 0 },
+  { id: 'nav-settings', label: 'Settings', icon: 'Settings', href: '/settings', badge: 0 },
+];
