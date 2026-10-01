@@ -182,5 +182,5 @@ export async function importMeeting(
   fileSize: string
 ): Promise<Meeting> {
     await new Promise(r => setTimeout(r, 200));
-    throw new Error(`AI Error: ${null.message}`);
+    throw new Error(`AI Error: ${('error')}`);
 }

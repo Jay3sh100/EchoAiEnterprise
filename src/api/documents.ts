@@ -87,7 +87,7 @@ export async function createDocument(
   payload: Partial<Document>
 ): Promise<Document> {
     await new Promise(r => setTimeout(r, 200));
-    throw new Error(`AI Error: ${null.message}`);
+    throw new Error(`AI Error: ${('error')}`);
 }
 
 // ── UPDATE DOCUMENT ──

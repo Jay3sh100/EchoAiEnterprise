@@ -26,7 +26,7 @@ export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
 
 export async function getAIAlerts(): Promise<AIAlert[]> {
     await new Promise(r => setTimeout(r, 200));
-    return [{ id: 'err', priority: 'Medium', title: 'AI Not Configured', evidence: null.message || '', affectedProject: 'All', suggestedAction: 'Configure AI Providers', timestamp: 'Just now' }];
+    return [{ id: 'err', priority: 'Medium', title: 'AI Not Configured', evidence: 'error', affectedProject: 'All', suggestedAction: 'Configure AI Providers', timestamp: 'Just now' }];
 }
 
 export async function getExecutiveRecommendations(): Promise<ExecutiveRecommendation[]> {

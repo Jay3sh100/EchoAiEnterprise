@@ -41,7 +41,7 @@ export async function sendCopilotQuery(
     return {
           id: `msg_err_${Date.now()}`,
           role: 'ai',
-          content: `AI Error: ${null.message}`,
+          content: `AI Error: ${('error')}`,
           timestamp: 'Just now',
         };
 }

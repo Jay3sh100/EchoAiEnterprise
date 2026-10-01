@@ -40,6 +40,8 @@ export interface AICapability {
   description: string;
   mappedProviderId: string | null;
   mappedModelId: string | null;
+  fallbackProviderId?: string;
+  fallbackModelId?: string;
   fallbackChain: string[]; // Array of provider IDs
   temperature: number;
   topP: number;

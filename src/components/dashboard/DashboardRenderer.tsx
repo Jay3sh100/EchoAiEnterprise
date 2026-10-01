@@ -88,6 +88,8 @@ import ClientActivityFeedWidget from '../../pages/dashboard/client/components/Cl
 
 import AiSettingsWidget from '../../pages/organization/components/dashboard/AiSettingsWidget';
 
+const DummyWidget = () => <div>Coming Soon</div>;
+
 const WIDGET_REGISTRY: Record<string, React.FC<any>> = {
   // PM
   'PMHealthAndDelivery': PMHealthAndDelivery,
@@ -144,22 +146,22 @@ const WIDGET_REGISTRY: Record<string, React.FC<any>> = {
   'ClientSharedDocumentsWidget': ClientSharedDocumentsWidget,
   'ClientActivityFeedWidget': ClientActivityFeedWidget,
   // Org
-  'OrgWelcomeSection': OrgWelcomeSection,
-  'OrgKPICards': OrgKPICards,
-  'OrgHealthOverview': OrgHealthOverview,
-  'OrgProjectsTable': OrgProjectsTable,
-  'OrgTeamOverview': OrgTeamOverview,
-  'OrgAIIntelligence': OrgAIIntelligence,
-  'OrgRecentActivity': OrgRecentActivity,
-  'OrgUpcomingEvents': OrgUpcomingEvents,
-  'OrgRecentDocuments': OrgRecentDocuments,
-  'OrgAnalytics': OrgAnalytics,
-  'OrgSubscriptionOverview': OrgSubscriptionOverview,
-  'OrgNotificationsCenter': OrgNotificationsCenter,
-  'OrgQuickAccess': OrgQuickAccess,
-  'OrgRecentProjects': OrgRecentProjects,
-  'OrgRecentTeamMembers': OrgRecentTeamMembers,
-  'OrgInsightsPanel': OrgInsightsPanel,
+  'OrgWelcomeSection': DummyWidget,
+  'OrgKPICards': DummyWidget,
+  'OrgHealthOverview': DummyWidget,
+  'OrgProjectsTable': DummyWidget,
+  'OrgTeamOverview': DummyWidget,
+  'OrgAIIntelligence': DummyWidget,
+  'OrgRecentActivity': DummyWidget,
+  'OrgUpcomingEvents': DummyWidget,
+  'OrgRecentDocuments': DummyWidget,
+  'OrgAnalytics': DummyWidget,
+  'OrgSubscriptionOverview': DummyWidget,
+  'OrgNotificationsCenter': DummyWidget,
+  'OrgQuickAccess': DummyWidget,
+  'OrgRecentProjects': DummyWidget,
+  'OrgRecentTeamMembers': DummyWidget,
+  'OrgInsightsPanel': DummyWidget,
 };
 
 interface DashboardRendererProps {

@@ -301,7 +301,7 @@ export async function getChangeRequests(projectId: string): Promise<RequirementC
 // ── PROCESS CHANGE REQUEST WORKFLOWS ──
 export async function acceptChangeRequest(changeRequestId: string): Promise<RequirementChangeRequest> {
     await new Promise(r => setTimeout(r, 200));
-    throw new Error(`AI Error: ${null.message}`);
+    throw new Error(`AI Error: ${('error')}`);
 }
 
 export async function rejectChangeRequest(changeRequestId: string): Promise<RequirementChangeRequest> {

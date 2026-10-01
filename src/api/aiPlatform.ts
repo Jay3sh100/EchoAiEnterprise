@@ -383,8 +383,7 @@ export async function getAiPrompts(): Promise<AIPrompt[]> {
       const active = p.versions.find(v => v.status === 'Active');
       p.activeVersionId = active ? active.id : null;
     }
-    return p;
-  }));
+  }) as any);
 }
 
 export async function getAiGovernancePolicy(): Promise<AIGovernancePolicy> {

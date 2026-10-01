@@ -75,7 +75,7 @@ export default function PMWelcomeAndOverview() {
               ) : null}
             </div>
             <h3 className="text-2xl font-bold mt-1" style={{ color: 'var(--color-text-primary)' }}>
-              {key === 'csat' ? Number(value).toFixed(1) : value}{key === 'healthScore' || key === 'deliveryConfidence' || key === 'aiConfidence' || key === 'roadmapProgress' ? '%' : ''}
+              {key === 'csat' ? Number(value).toFixed(1) : (value as React.ReactNode)}{key === 'healthScore' || key === 'deliveryConfidence' || key === 'aiConfidence' || key === 'roadmapProgress' ? '%' : ''}
             </h3>
             <p className="text-xs font-medium mt-1" style={{ color: 'var(--color-text-muted)' }}>{KPI_LABELS[key]}</p>
           </div>

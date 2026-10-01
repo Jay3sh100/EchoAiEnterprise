@@ -18,7 +18,7 @@ const TYPE_CONFIG: Record<string, { icon: React.ElementType, color: string, bg: 
 
 export default function KnowledgeCard({ object }: KnowledgeCardProps) {
   const config = TYPE_CONFIG[object.type] || { icon: FileText, color: '#9ca3af', bg: '#9ca3af20' };
-  const Icon = config.icon;
+  const Icon = config.icon as any;
 
   return (
     <div className="flex items-center gap-3 p-2.5 rounded-lg border hover:bg-white/[0.04] cursor-pointer transition-colors" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>

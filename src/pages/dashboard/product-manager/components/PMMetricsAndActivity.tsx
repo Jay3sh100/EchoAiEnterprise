@@ -22,7 +22,7 @@ export default function PMMetricsAndActivity() {
           </div>
 
           <div className="flex flex-col gap-3">
-            {Object.entries(healthSnapshot as any).map(([key, score]) => (
+            {Object.entries(healthSnapshot as any).map(([key, score]: [string, any]) => (
               <div key={key} className="w-full">
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-xs font-semibold capitalize text-[var(--color-text-secondary)]">{key}</span>
