@@ -3,17 +3,29 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
-import { useDashboardData } from '../../../context/DashboardDataContext';
-import { Home, CheckSquare, Clock, FileText, Code, Cpu, Activity, RefreshCw, Terminal, ListTodo, KanbanSquare, FileCode2, BookOpen, BrainCircuit } from 'lucide-react';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
+import { useAuth } from '../../../authentication/hooks/useAuth';
+import { Home, Activity, ListTodo, KanbanSquare, FileCode2, BookOpen, BrainCircuit } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 
-export default function DeveloperDashboardLayout() {
+function DeveloperDashboardContent() {
   const { org } = useAppData();
   const location = useLocation();
   const navigate = useNavigate();
   const { data, loading } = useDashboardData();
-  if (loading || !data) return <div className="p-8 flex justify-center w-full h-full items-center min-h-[100px]"><div className="w-6 h-6 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin"></div></div>;
-  const {  user  } = data;
+
+  if (loading || !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin" />
+          <span className="text-xs font-semibold text-[var(--color-text-muted)]">Loading Developer Workspace...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const user = data.user || { name: 'Mike Dev', project: 'Payment Gateway Platform', sprint: 'Sprint 24', duration: '2 weeks remaining' };
 
   const tabs = [
     { id: '', label: 'Home', icon: <Home size={14} /> },
@@ -42,15 +54,15 @@ export default function DeveloperDashboardLayout() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
               <div>
                 <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-                  Welcome back, {user.name.split(' ')[0]} 💻
+                  Welcome back, {user.name ? user.name.split(' ')[0] : 'Developer'} 💻
                 </h1>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 rounded bg-[var(--color-bg-secondary)] border text-xs font-medium" style={{ borderColor: 'var(--color-border)' }}>
-                    {user.project}
+                    {user.project || 'Project'}
                   </span>
                   <span className="text-[var(--color-text-muted)] mx-1">•</span>
-                  <span className="text-sm font-medium text-[var(--color-accent-teal)]">{user.sprint}</span>
-                  <span className="text-[10px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider ml-2 hidden sm:block">({user.duration})</span>
+                  <span className="text-sm font-medium text-[var(--color-accent-teal)]">{user.sprint || 'Sprint 24'}</span>
+                  <span className="text-[10px] text-[var(--color-text-muted)] font-medium uppercase tracking-wider ml-2 hidden sm:block">({user.duration || 'Active'})</span>
                 </div>
               </div>
 
@@ -68,8 +80,8 @@ export default function DeveloperDashboardLayout() {
             <div className="flex gap-6 overflow-x-auto scrollbar-hide">
               {tabs.map(tab => {
                 const isActive = tab.id === '' 
-                  ? location.pathname === '/developer' 
-                  : location.pathname.includes(`/developer/${tab.id}`);
+                  ? location.pathname === '/developer' || location.pathname === '/dashboard/developer' 
+                  : location.pathname.includes(`/developer/${tab.id}`) || location.pathname.includes(`/dashboard/developer/${tab.id}`);
                 
                 return (
                   <button
@@ -96,5 +108,16 @@ export default function DeveloperDashboardLayout() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function DeveloperDashboardLayout() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Developer';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <DeveloperDashboardContent />
+    </DashboardDataProvider>
   );
 }

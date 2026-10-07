@@ -1,5 +1,5 @@
 import React from 'react';
-import { useDashboardData } from '../../../context/DashboardDataContext';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
@@ -10,8 +10,7 @@ import DashboardRenderer from '../../../components/dashboard/DashboardRenderer';
 import { DASHBOARD_REGISTRY } from '../../../config/dashboard.config';
 import { useAuth } from '../../../authentication/hooks/useAuth';
 
-
-export default function ProductManagerDashboardPage() {
+function ProductManagerDashboardContent() {
   const { currentUser } = useAuth();
   const { org } = useAppData();
   
@@ -65,5 +64,16 @@ export default function ProductManagerDashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProductManagerDashboardPage() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Product Manager';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <ProductManagerDashboardContent />
+    </DashboardDataProvider>
   );
 }

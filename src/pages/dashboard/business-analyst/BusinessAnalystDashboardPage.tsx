@@ -1,5 +1,5 @@
 import React from 'react';
-import { useDashboardData } from '../../../context/DashboardDataContext';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
@@ -10,7 +10,7 @@ import DashboardRenderer from '../../../components/dashboard/DashboardRenderer';
 import { DASHBOARD_REGISTRY } from '../../../config/dashboard.config';
 import { useAuth } from '../../../authentication/hooks/useAuth';
 
-export default function BusinessAnalystDashboardPage() {
+function BusinessAnalystDashboardContent() {
   const { org } = useAppData();
   const { currentUser } = useAuth();
   const role = currentUser?.currentOrganization?.role || 'Business Analyst';
@@ -65,5 +65,16 @@ export default function BusinessAnalystDashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BusinessAnalystDashboardPage() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Business Analyst';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <BusinessAnalystDashboardContent />
+    </DashboardDataProvider>
   );
 }

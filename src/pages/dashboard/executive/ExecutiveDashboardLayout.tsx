@@ -3,17 +3,18 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
-import { useDashboardData } from '../../../context/DashboardDataContext';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
+import { useAuth } from '../../../authentication/hooks/useAuth';
 import { LayoutDashboard, PieChart, TrendingUp, Lightbulb, FileText, BrainCircuit, Activity, RefreshCw, Download } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 
-export default function ExecutiveDashboardLayout() {
+function ExecutiveDashboardContent() {
   const { org } = useAppData();
   const location = useLocation();
   const navigate = useNavigate();
   const { data, loading } = useDashboardData();
   if (loading || !data) return <div className="p-8 flex justify-center w-full h-full items-center min-h-[100px]"><div className="w-6 h-6 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin"></div></div>;
-  const {  user, kpis  } = data;
+  const { user, kpis } = data;
 
   const tabs = [
     { id: '', label: 'Mission Control', icon: <LayoutDashboard size={14} /> },
@@ -118,5 +119,16 @@ export default function ExecutiveDashboardLayout() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ExecutiveDashboardLayout() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Executive';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <ExecutiveDashboardContent />
+    </DashboardDataProvider>
   );
 }

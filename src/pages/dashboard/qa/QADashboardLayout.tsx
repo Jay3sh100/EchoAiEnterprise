@@ -3,17 +3,18 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
-import { useDashboardData } from '../../../context/DashboardDataContext';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
+import { useAuth } from '../../../authentication/hooks/useAuth';
 import { ShieldCheck, TestTube, Bug, ArrowUpCircle, CheckSquare, BarChart2, RefreshCw, Download, BrainCircuit, Activity, FileCheck2, BarChart3, AlertCircle } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 
-export default function QADashboardLayout() {
+function QADashboardContent() {
   const { org } = useAppData();
   const location = useLocation();
   const navigate = useNavigate();
   const { data, loading } = useDashboardData();
   if (loading || !data) return <div className="p-8 flex justify-center w-full h-full items-center min-h-[100px]"><div className="w-6 h-6 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin"></div></div>;
-  const {  user  } = data;
+  const { user } = data;
 
   const tabs = [
     { id: '', label: 'Dashboard', icon: <Activity size={14} /> },
@@ -99,5 +100,16 @@ export default function QADashboardLayout() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function QADashboardLayout() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'QA';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <QADashboardContent />
+    </DashboardDataProvider>
   );
 }

@@ -3,8 +3,10 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
+import { DashboardDataProvider } from '../../../context/DashboardDataContext';
+import { useAuth } from '../../../authentication/hooks/useAuth';
 
-export default function ClientDashboardLayout() {
+function ClientDashboardContent() {
   const { org } = useAppData();
 
   return (
@@ -22,5 +24,16 @@ export default function ClientDashboardLayout() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function ClientDashboardLayout() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Client';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <ClientDashboardContent />
+    </DashboardDataProvider>
   );
 }
