@@ -393,7 +393,7 @@ export default function App() {
               <Route path="users" element={<ComingSoon name="User Management" />} />
               <Route path="subscriptions" element={<ComingSoon name="Subscriptions" />} />
               <Route path="revenue" element={<ComingSoon name="Revenue Dashboard" />} />
-              <Route path="platform" element={<ComingSoon name="Platform Health" />} />
+              <Route path="platform" element={<SuperAdminAIPlatformPage />} />
               <Route path="security" element={<ComingSoon name="Security Center" />} />
               <Route path="support" element={<ComingSoon name="Support Center" />} />
               <Route path="feature-flags" element={<ComingSoon name="Feature Flags" />} />
