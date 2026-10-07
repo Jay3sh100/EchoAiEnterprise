@@ -36,7 +36,7 @@ function ProductManagerDashboardContent() {
           <main className="flex-1 overflow-y-auto p-6 flex flex-col gap-8 custom-scrollbar">
             
             {/* Quick Actions (Floating or inline) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex items-center gap-2 overflow-x-auto py-2 pt-3 shrink-0 scrollbar-hide">
               <Button variant="primary" size="sm" icon={<Plus size={14} />}>New Feature</Button>
               <Button variant="secondary" size="sm" icon={<Map size={14} />}>Update Roadmap</Button>
               <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]" icon={<Target size={14} />}>Plan Sprint</Button>
@@ -45,7 +45,7 @@ function ProductManagerDashboardContent() {
                 <input 
                   type="text" 
                   placeholder="Search Products, Features (Ctrl+K)..." 
-                  className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:border-[var(--color-accent-teal)] transition-colors text-[var(--color-text-primary)]"
+                  className="w-full h-8 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-sm)] py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:border-[var(--color-accent-teal)] transition-colors text-[var(--color-text-primary)]"
                 />
                 <Search size={14} className="absolute left-2.5 top-2 text-[var(--color-text-muted)]" />
               </div>
