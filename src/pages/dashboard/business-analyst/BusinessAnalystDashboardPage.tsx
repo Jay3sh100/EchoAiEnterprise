@@ -4,7 +4,7 @@ import { useDashboardData, DashboardDataProvider } from '../../../context/Dashbo
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
-import { BrainCircuit, CheckCircle2, ChevronRight, MessageSquare, Search, Plus } from 'lucide-react';
+import { BrainCircuit, CheckCircle2, ChevronRight, MessageSquare, Search, Plus, Mic } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 
 import DashboardRenderer from '../../../components/dashboard/DashboardRenderer';
@@ -38,8 +38,8 @@ function BusinessAnalystDashboardContent() {
             
             {/* Quick Actions (Floating or inline, placing them here as pills above the dashboard) */}
             <div className="flex items-center gap-2 overflow-x-auto py-2 pt-3 shrink-0 scrollbar-hide">
-              <Button variant="primary" size="sm" icon={<Plus size={14} />}>Create Requirement</Button>
-              <Button variant="secondary" size="sm" icon={<Plus size={14} />}>Create Change Request</Button>
+              <Button variant="primary" size="sm" className="bg-rose-600 hover:bg-rose-700 text-white border-none shrink-0" icon={<Mic size={14} />} onClick={() => navigate('/projects/prj_001/meetings/mtg_101/recording')}>Start Recording</Button>
+              <Button variant="secondary" size="sm" icon={<Plus size={14} />}>Create Requirement</Button>
               <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]">Generate BRD</Button>
               <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]" onClick={() => navigate('/projects/prj_001/meetings/create')}>Create Meeting</Button>
               <div className="flex-1"></div>

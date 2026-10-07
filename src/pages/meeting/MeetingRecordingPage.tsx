@@ -18,6 +18,7 @@ import Sidebar from '../../components/dashboard/Sidebar';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import Button from '../../components/ui/Button';
 import RecordingPlayer from '../../components/meeting/RecordingPlayer';
+import LiveAudioRecorder from '../../components/meeting/LiveAudioRecorder';
 
 import { useAppData } from '../../hooks/useAppData';
 import { getMeetingById } from '../../api/meetings';
@@ -147,6 +148,12 @@ export default function MeetingRecordingPage() {
             
             {/* Player Panel column */}
             <div className="md:col-span-2 flex flex-col gap-4">
+              {/* Live Microphone Recording Widget */}
+              <LiveAudioRecorder
+                onTranscribe={handleTranscribeFile}
+                isTranscribing={transcribing}
+              />
+
               {hasRecording && recInfo ? (
                 <RecordingPlayer
                   fileName={recInfo.fileName}
@@ -154,13 +161,7 @@ export default function MeetingRecordingPage() {
                   onDownload={() => alert('Downloading audio file')}
                   onDelete={() => alert('To delete, use Danger Zone settings.')}
                 />
-              ) : (
-                <div className="rounded-[var(--radius-lg)] border p-12 text-center" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
-                  <AudioLines size={40} className="mx-auto mb-3 opacity-30 text-[var(--color-warning)]" />
-                  <h4 className="font-bold text-xs" style={{ color: 'var(--color-text-primary)' }}>Recording Missing</h4>
-                  <p className="text-[10px] mt-1" style={{ color: 'var(--color-text-muted)' }}>Audio capture was not enabled or is awaiting transcription.</p>
-                </div>
-              )}
+              ) : null}
 
               {/* Transcript Output Card */}
               {transcript && (

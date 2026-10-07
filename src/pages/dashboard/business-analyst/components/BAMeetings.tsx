@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDashboardData } from '../../../../context/DashboardDataContext';
-import { Video, Users, FileText, CheckCircle2, PlayCircle, Clock, BrainCircuit } from 'lucide-react';
+import { Video, Users, FileText, CheckCircle2, PlayCircle, Clock, BrainCircuit, Mic } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 
 export default function BAMeetings() {
@@ -16,7 +16,10 @@ export default function BAMeetings() {
       <div className="p-5 rounded-[var(--radius-lg)] border flex flex-col h-full" style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-card)' }}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>Today's Schedule</h2>
-          <Button variant="ghost" size="sm" icon={<Video size={14} />} onClick={() => navigate('/projects/prj_001/meetings/create')}>Create</Button>
+          <div className="flex items-center gap-2">
+            <Button variant="primary" size="sm" className="bg-rose-600 hover:bg-rose-700 text-white border-none text-xs" icon={<Mic size={14} />} onClick={() => navigate('/projects/prj_001/meetings/mtg_101/recording')}>Start Recording</Button>
+            <Button variant="ghost" size="sm" icon={<Video size={14} />} onClick={() => navigate('/projects/prj_001/meetings/create')}>Create</Button>
+          </div>
         </div>
         
         <div className="flex flex-col gap-3 flex-1">
