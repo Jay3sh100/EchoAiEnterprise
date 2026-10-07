@@ -13,6 +13,8 @@ import { useSidebar } from '../../contexts/SidebarContext';
 import { useAuth } from '../../authentication/hooks/useAuth';
 import { PermissionEngine } from '../../services/auth/PermissionEngine';
 
+import { DashboardResolver } from '../../services/auth/DashboardResolver';
+
 const ICON_MAP: Record<string, React.ReactNode> = {
   LayoutDashboard: <LayoutDashboard size={17} />,
   FolderKanban: <FolderKanban size={17} />,
@@ -174,16 +176,7 @@ export default function Sidebar({ org }: SidebarProps) {
             // Determine dynamic target based on role if dashboard is selected
             let targetHref = item.href;
             if (item.id === 'nav-dashboard') {
-              const normalizedRole = PermissionEngine.normalizeRole(role);
-              if (normalizedRole === 'Business Analyst') targetHref = '/dashboard/business-analyst';
-              else if (normalizedRole === 'Product Manager') targetHref = '/dashboard/product-manager';
-              else if (normalizedRole === 'Project Manager') targetHref = '/pm/dashboard';
-              else if (normalizedRole === 'Developer') targetHref = '/developer';
-              else if (normalizedRole === 'QA') targetHref = '/dashboard/qa';
-              else if (normalizedRole === 'Executive') targetHref = '/dashboard/executive';
-              else if (normalizedRole === 'Organization Owner') targetHref = '/dashboard/organization-owner';
-              else if (normalizedRole === 'Super Admin') targetHref = '/admin';
-              else if (normalizedRole === 'Client') targetHref = '/dashboard/client';
+              targetHref = DashboardResolver.getDashboardRoute(currentUser);
             }
 
             return (

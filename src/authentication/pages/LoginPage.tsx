@@ -4,6 +4,8 @@ import { useAuth } from '../hooks/useAuth';
 import { MOCK_USERS, MOCK_PASSWORD } from '../mock/mockUsers';
 import { Sparkles, BrainCircuit, Activity, Users, ArrowRight } from 'lucide-react';
 
+import { DashboardResolver } from '../../services/auth/DashboardResolver';
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -50,35 +52,11 @@ export default function LoginPage() {
       if (!user.currentOrganization && user.organizations.length > 1) {
         navigate('/select-organization', { replace: true });
       } else {
-        // Redirect based on role
-        const role = user.currentOrganization?.role;
-        let redirectPath = from;
-        
-        // If they just logged in directly, send them to their specific dashboard
-        if (from === '/dashboard' || from === '/') {
-          switch(role) {
-            case 'Super Admin': redirectPath = '/admin'; break;
-            case 'Organization Owner': redirectPath = '/dashboard/organization-owner'; break;
-            case 'CEO':
-            case 'Chief Executive Officer':
-            case 'CTO':
-            case 'COO':
-            case 'VP Engineering':
-            case 'PMO Director':
-            case 'Delivery Director':
-            case 'Executive': redirectPath = '/dashboard/executive'; break;
-            case 'Project Manager': redirectPath = '/pm/dashboard'; break;
-            case 'Product Manager': redirectPath = '/dashboard/product-manager'; break;
-            case 'Business Analyst': redirectPath = '/dashboard/business-analyst'; break;
-            case 'Developer': redirectPath = '/developer'; break;
-            case 'QA Engineer':
-            case 'QA Lead':
-            case 'Senior QA Engineer': redirectPath = '/dashboard/qa'; break;
-            case 'Client': redirectPath = '/dashboard/client'; break;
-            default: redirectPath = '/projects';
-          }
-        }
-        navigate(redirectPath, { replace: true });
+        const targetRoute = (from === '/dashboard' || from === '/')
+          ? DashboardResolver.getDashboardRoute(user)
+          : from;
+
+        navigate(targetRoute, { replace: true });
       }
     }, 600);
   };

@@ -1,44 +1,81 @@
 import { PermissionAction, RolePermissionsMatrix } from '../../config/permission.config';
+import { normalizeRole, resolveUserRole, NormalizedRole } from '../../config/roles.config';
 
+/**
+ * Centralized Permission Engine for granular access control.
+ */
 export class PermissionEngine {
   /**
-   * Evaluates if a given role has permission to perform an action.
+   * Normalizes dot-notation or alias permissions to standard PermissionAction.
    */
-  public static hasPermission(role: string | undefined, action: PermissionAction): boolean {
-    if (!role) return false;
-    
-    // Normalize roles just in case there are aliases
-    const normalizedRole = this.normalizeRole(role);
+  private static normalizeAction(action: string): PermissionAction {
+    const aliasMap: Record<string, PermissionAction> = {
+      'requirements.view': 'view_documents',
+      'requirements.read': 'view_documents',
+      'requirements.edit': 'edit_documents',
+      'requirements.approve': 'approve_requirements',
+      'documents.view': 'view_documents',
+      'documents.edit': 'edit_documents',
+      'projects.view': 'view_all_projects',
+      'projects.manage': 'create_project',
+      'projects.create': 'create_project',
+      'projects.edit': 'edit_project',
+      'projects.delete': 'delete_project',
+      'ai.configure': 'manage_ai_platform',
+      'ai.manage': 'manage_ai_platform',
+      'billing.manage': 'manage_billing',
+      'org.manage': 'manage_organization',
+      'organization.manage': 'manage_organization',
+      'team.manage': 'manage_team',
+      'reports.view': 'view_reports',
+      'analytics.view': 'view_reports',
+      'dashboard.view': 'view_dashboard',
+    };
+
+    return aliasMap[action] || (action as PermissionAction);
+  }
+
+  /**
+   * Evaluates if a given role or user object has permission to perform an action.
+   */
+  public static hasPermission(userOrRole: any | string | undefined | null, action: string): boolean {
+    if (!userOrRole) return false;
+
+    const normalizedRole: NormalizedRole = typeof userOrRole === 'string'
+      ? normalizeRole(userOrRole)
+      : resolveUserRole(userOrRole);
+
+    const canonicalAction = this.normalizeAction(action);
     const permissions = RolePermissionsMatrix[normalizedRole] || [];
-    
-    return permissions.includes(action);
+
+    return permissions.includes(canonicalAction);
   }
 
   /**
-   * Evaluates if a given role has ANY of the provided permissions.
+   * Alias method matching `PermissionEngine.can(user, permission)` syntax.
    */
-  public static hasAnyPermission(role: string | undefined, actions: PermissionAction[]): boolean {
-    return actions.some(action => this.hasPermission(role, action));
+  public static can(userOrRole: any | string | undefined | null, permission: string): boolean {
+    return this.hasPermission(userOrRole, permission);
   }
 
   /**
-   * Evaluates if a given role has ALL of the provided permissions.
+   * Evaluates if a given role or user has ANY of the provided permissions.
    */
-  public static hasAllPermissions(role: string | undefined, actions: PermissionAction[]): boolean {
-    return actions.every(action => this.hasPermission(role, action));
+  public static hasAnyPermission(userOrRole: any | string | undefined | null, actions: string[]): boolean {
+    return actions.some(action => this.hasPermission(userOrRole, action));
   }
 
+  /**
+   * Evaluates if a given role or user has ALL of the provided permissions.
+   */
+  public static hasAllPermissions(userOrRole: any | string | undefined | null, actions: string[]): boolean {
+    return actions.every(action => this.hasPermission(userOrRole, action));
+  }
+
+  /**
+   * Public backward-compatible helper for role normalization.
+   */
   public static normalizeRole(role: string): string {
-    if (!role) return '';
-
-    // Map common executive aliases to 'Executive'
-    const execAliases = ['CEO', 'Chief Executive Officer', 'CTO', 'COO', 'VP Engineering', 'PMO Director', 'Delivery Director'];
-    if (execAliases.includes(role)) return 'Executive';
-    
-    // Map QA aliases to 'QA'
-    const qaAliases = ['QA Engineer', 'QA Lead', 'Senior QA Engineer', 'QA'];
-    if (qaAliases.includes(role)) return 'QA';
-
-    return role;
+    return normalizeRole(role);
   }
 }

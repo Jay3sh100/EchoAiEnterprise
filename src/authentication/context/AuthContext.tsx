@@ -1,9 +1,12 @@
 import React, { createContext, useState, useEffect } from 'react';
 import type { AuthUser, AuthOrganization } from '../types/auth';
+import { resolveUserRole, NormalizedRole } from '../../config/roles.config';
 
 interface AuthContextValue {
   currentUser: AuthUser | null;
   isAuthenticated: boolean;
+  isAuthLoading: boolean;
+  activeRole: NormalizedRole;
   login: (user: AuthUser) => void;
   logout: () => void;
   setOrganization: (org: AuthOrganization) => void;
@@ -19,9 +22,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const stored = localStorage.getItem('echoai_auth_user');
     if (stored) {
       try {
-        setCurrentUser(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object') {
+          setCurrentUser(parsed);
+        }
       } catch (e) {
         console.error('Failed to parse auth user from local storage', e);
+        localStorage.removeItem('echoai_auth_user');
       }
     }
     setIsLoaded(true);
@@ -45,13 +52,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   if (!isLoaded) {
-    return <div className="min-h-screen bg-[#0a0a0a]" />;
+    return (
+      <div className="min-h-screen bg-[#050B14] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-[#00E5FF] border-t-transparent rounded-full animate-spin" />
+          <span className="text-xs font-semibold text-slate-400">Authenticating Workspace...</span>
+        </div>
+      </div>
+    );
   }
+
+  const activeRole = resolveUserRole(currentUser);
 
   return (
     <AuthContext.Provider value={{
       currentUser,
       isAuthenticated: !!currentUser,
+      isAuthLoading: !isLoaded,
+      activeRole,
       login,
       logout,
       setOrganization

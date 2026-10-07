@@ -6,7 +6,7 @@ import ThreeBackground from './components/ThreeBackground';
 import { useAuth } from '../../authentication/hooks/useAuth';
 import { MOCK_USERS } from '../../authentication/mock/mockUsers';
 
-import { PermissionEngine } from '../../services/auth/PermissionEngine';
+import { DashboardResolver } from '../../services/auth/DashboardResolver';
 
 export default function EnterpriseLoginPage() {
   const navigate = useNavigate();
@@ -31,23 +31,7 @@ export default function EnterpriseLoginPage() {
         }
         login(user);
         
-        const role = user.currentOrganization?.role || '';
-        const normalizedRole = PermissionEngine.normalizeRole(role);
-        
-        let path = '/projects';
-        switch (normalizedRole) {
-          case 'Super Admin': path = '/admin'; break;
-          case 'Organization Owner': path = '/dashboard/organization-owner'; break;
-          case 'Business Analyst': path = '/dashboard/business-analyst'; break;
-          case 'Product Manager': path = '/dashboard/product-manager'; break;
-          case 'Project Manager': path = '/pm/dashboard'; break;
-          case 'Developer': path = '/developer'; break;
-          case 'QA': path = '/dashboard/qa'; break;
-          case 'Executive': path = '/dashboard/executive'; break;
-          case 'Client': path = '/dashboard/client'; break;
-          default: path = '/projects';
-        }
-
+        const path = DashboardResolver.getDashboardRoute(user);
         navigate(path);
       } catch (err) {
         setIsTransitioning(false);
