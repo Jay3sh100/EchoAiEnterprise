@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Square, Pause, Play, AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Mic, Square, Pause, Play, AlertCircle, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
 import Button from '../ui/Button';
 
 export type RecordingStatusStep =
@@ -16,9 +16,10 @@ export type RecordingStatusStep =
 interface LiveAudioRecorderProps {
   onTranscribe: (audioFile: File) => Promise<void>;
   isTranscribing: boolean;
+  onDeleteRecording?: () => void;
 }
 
-export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: LiveAudioRecorderProps) {
+export default function LiveAudioRecorder({ onTranscribe, isTranscribing, onDeleteRecording }: LiveAudioRecorderProps) {
   const [statusStep, setStatusStep] = useState<RecordingStatusStep>('idle');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -39,9 +40,15 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
     };
   }, []);
 
+  const MAX_RECORDING_SECONDS = 4 * 60 * 60; // 4 Hours (14,400 seconds)
+
   const formatTime = (secs: number) => {
-    const mins = Math.floor(secs / 60);
+    const hrs = Math.floor(secs / 3600);
+    const mins = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
     return `${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
@@ -66,7 +73,7 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
 
     try {
       if (process.env.NODE_ENV === 'development') {
-        console.log('[Audio Studio] Recording started');
+        console.log('[Audio Studio] 4-Hour Long Recording started');
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -87,11 +94,17 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
         }
       };
 
-      mediaRecorder.start(250); // Slice data every 250ms
+      mediaRecorder.start(1000); // Slice data every 1s for memory efficiency over 4 hours
       setStatusStep('recording');
 
       timerRef.current = setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1);
+        setElapsedSeconds((prev) => {
+          const next = prev + 1;
+          if (next >= MAX_RECORDING_SECONDS) {
+            stopRecordingAndTranscribe();
+          }
+          return next;
+        });
       }, 1000);
     } catch (err: any) {
       stopTracks();
@@ -226,7 +239,7 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
 
         {statusStep === 'recording' && (
           <span className="text-xs font-mono font-bold text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded border border-rose-500/20">
-            ● REC {formatTime(elapsedSeconds)}
+            ● REC {formatTime(elapsedSeconds)} / 04:00:00
           </span>
         )}
       </div>
@@ -248,7 +261,7 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
           </div>
 
           <p className="text-xs text-[var(--color-text-secondary)] font-medium">
-            {statusStep === 'paused' ? 'Recording paused' : 'Microphone is live and recording audio...'}
+            {statusStep === 'paused' ? 'Recording paused' : 'Microphone is live and recording continuously (4-Hour Max Capacity Active)...'}
           </p>
 
           <div className="flex items-center gap-3">
@@ -293,7 +306,7 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
           </div>
         </div>
       ) : statusStep === 'success' ? (
-        <div className="flex items-center justify-between p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-[var(--radius-md)] text-xs text-emerald-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-[var(--radius-md)] text-xs text-emerald-400">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
             <div>
@@ -301,9 +314,29 @@ export default function LiveAudioRecorder({ onTranscribe, isTranscribing }: Live
               <span className="text-[11px] text-emerald-400/80">Transcript & speaker diarization ready.</span>
             </div>
           </div>
-          <Button variant="secondary" size="sm" icon={<Mic size={13} />} onClick={startRecording}>
-            Record Again
-          </Button>
+          <div className="flex items-center gap-2">
+            {onDeleteRecording && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-rose-400 hover:bg-rose-500/10 text-xs"
+                icon={<Trash2 size={13} />}
+                onClick={() => {
+                  if (confirm('Are you sure you want to delete this recording and transcript?')) {
+                    setStatusStep('idle');
+                    audioChunksRef.current = [];
+                    lastRecordedFileRef.current = null;
+                    onDeleteRecording();
+                  }
+                }}
+              >
+                Delete Recording
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" icon={<Mic size={13} />} onClick={startRecording}>
+              Record Again
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-[var(--color-bg-secondary)] rounded-[var(--radius-md)] border" style={{ borderColor: 'var(--color-border)' }}>

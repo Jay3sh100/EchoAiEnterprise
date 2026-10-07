@@ -6,7 +6,7 @@ import { DASHBOARD_REGISTRY } from '../../../config/dashboard.config';
 export default function SuperAdminDashboardPage() {
   const { currentUser } = useAuth();
 
-  const role = currentUser?.currentOrganization?.role || 'Super Admin';
+  const role = 'Super Admin';
   const layout = DASHBOARD_REGISTRY.find(l => l.role === 'Super Admin') || { role: 'Super Admin', widgets: [] };
 
   return (

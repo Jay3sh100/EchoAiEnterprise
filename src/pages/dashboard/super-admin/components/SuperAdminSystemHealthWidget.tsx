@@ -9,7 +9,8 @@ export default function SuperAdminSystemHealthWidget() {
     return <div className="h-64 rounded-[var(--radius-lg)] bg-[var(--color-bg-card)] animate-pulse border border-[var(--color-border)]" />;
   }
 
-  const { systemHealth, recentAlerts } = data;
+  const systemHealth = data?.systemHealth || { overall: 'Operational', uptime: '100%', services: [] };
+  const recentAlerts = data?.recentAlerts || [];
 
   const getIcon = (name: string) => {
     if (name.includes('API') || name.includes('WebSocket')) return <Globe2 size={14} />;

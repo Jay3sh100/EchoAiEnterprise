@@ -13,6 +13,7 @@ import PMForecastAndCopilot from '../../pages/dashboard/project-manager/componen
 
 // SUPER ADMIN
 import SuperAdminWelcomeWidget from '../../pages/dashboard/super-admin/components/SuperAdminWelcomeWidget';
+import SuperAdminAIPlatformWidget from '../../pages/dashboard/super-admin/components/SuperAdminAIPlatformWidget';
 import SuperAdminPlatformStatsWidget from '../../pages/dashboard/super-admin/components/SuperAdminPlatformStatsWidget';
 import SuperAdminOrgsTableWidget from '../../pages/dashboard/super-admin/components/SuperAdminOrgsTableWidget';
 import SuperAdminSystemHealthWidget from '../../pages/dashboard/super-admin/components/SuperAdminSystemHealthWidget';
@@ -99,6 +100,7 @@ const WIDGET_REGISTRY: Record<string, React.FC<any>> = {
   'PMForecastAndCopilot': PMForecastAndCopilot,
   // SUPER ADMIN
   'SuperAdminWelcomeWidget': SuperAdminWelcomeWidget,
+  'SuperAdminAIPlatformWidget': SuperAdminAIPlatformWidget,
   'SuperAdminPlatformStatsWidget': SuperAdminPlatformStatsWidget,
   'SuperAdminOrgsTableWidget': SuperAdminOrgsTableWidget,
   'SuperAdminSystemHealthWidget': SuperAdminSystemHealthWidget,

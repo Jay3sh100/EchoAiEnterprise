@@ -1,9 +1,11 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDashboardData } from '../../../../context/DashboardDataContext';
-import { Globe, Plus, Building2, Zap } from 'lucide-react';
+import { Globe, Plus, Building2, Zap, BrainCircuit } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 
 export default function SuperAdminWelcomeWidget() {
+  const navigate = useNavigate();
   const { data, loading } = useDashboardData();
 
   if (loading || !data) {
@@ -27,13 +29,13 @@ export default function SuperAdminWelcomeWidget() {
             EchoAI Platform Operations
           </h1>
           <p className="text-[var(--color-text-muted)] mt-2 max-w-xl text-sm leading-relaxed">
-            Welcome back, {user?.name}. You have root control over {data.platformStats?.activeOrganizations} active tenants. Monitor global health, manage API quotas, and onboard new organizations.
+            Welcome back, {user?.name}. You have root control over {data.platformStats?.activeOrganizations} active tenants. Monitor global health, manage central AI provider credentials, and configure dynamic capabilities.
           </p>
         </div>
         
         <div className="flex items-center gap-3">
-          <Button variant="secondary" icon={<Zap size={16} />}>
-            Global AI Config
+          <Button variant="secondary" icon={<BrainCircuit size={16} />} onClick={() => navigate('/admin/ai-platform')}>
+            AI Provider Management
           </Button>
           <Button variant="primary" icon={<Building2 size={16} />}>
             Add Tenant

@@ -41,6 +41,7 @@ import ClientProfile from './pages/dashboard/client/views/ClientProfile';
 
 import AdminLayout from './pages/admin/AdminLayout';
 import SuperAdminDashboardPage from './pages/dashboard/super-admin/SuperAdminDashboardPage';
+import SuperAdminAIPlatformPage from './pages/admin/SuperAdminAIPlatformPage';
 
 import LandingPage from './pages/public/LandingPage';
 import EnterpriseLoginPage from './pages/public/EnterpriseLoginPage';
@@ -380,17 +381,19 @@ export default function App() {
             <Route path="/health" element={<Navigate to="/projects/prj_001/health" replace />} />
             <Route path="/intelligence" element={<Navigate to="/projects/prj_001/intelligence" replace />} />
             
+            <Route path="/dashboard/super-admin/ai-platform" element={<SuperAdminAIPlatformPage />} />
             <Route path="/dashboard/super-admin" element={<Navigate to="/admin" replace />} />
             
             {/* Super Admin / EchoAI Internal Platform */}
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<SuperAdminDashboardPage />} />
+              <Route path="ai-platform" element={<SuperAdminAIPlatformPage />} />
+              <Route path="ai" element={<SuperAdminAIPlatformPage />} />
               <Route path="organizations" element={<ComingSoon name="Organizations Management" />} />
               <Route path="users" element={<ComingSoon name="User Management" />} />
               <Route path="subscriptions" element={<ComingSoon name="Subscriptions" />} />
               <Route path="revenue" element={<ComingSoon name="Revenue Dashboard" />} />
               <Route path="platform" element={<ComingSoon name="Platform Health" />} />
-              <Route path="ai" element={<ComingSoon name="AI Management" />} />
               <Route path="security" element={<ComingSoon name="Security Center" />} />
               <Route path="support" element={<ComingSoon name="Support Center" />} />
               <Route path="feature-flags" element={<ComingSoon name="Feature Flags" />} />

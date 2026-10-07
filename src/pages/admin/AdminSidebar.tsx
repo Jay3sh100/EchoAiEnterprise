@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, Building2, Users, CreditCard, DollarSign, 
   Activity, Zap, ToggleLeft, ShieldCheck, LifeBuoy, 
-  Puzzle, FileText, Bell, Settings 
+  Puzzle, FileText, Bell, Settings, BrainCircuit 
 } from 'lucide-react';
 
 export default function AdminSidebar() {
@@ -14,7 +14,7 @@ export default function AdminSidebar() {
     { label: 'Subscriptions', icon: <CreditCard size={20} />, href: '/admin/subscriptions' },
     { label: 'Revenue', icon: <DollarSign size={20} />, href: '/admin/revenue' },
     { label: 'Platform Health', icon: <Activity size={20} />, href: '/admin/platform' },
-    { label: 'AI Usage', icon: <Zap size={20} />, href: '/admin/ai' },
+    { label: 'AI Platform', icon: <BrainCircuit size={20} />, href: '/admin/ai-platform' },
     { label: 'Feature Flags', icon: <ToggleLeft size={20} />, href: '/admin/feature-flags' },
     { label: 'Security', icon: <ShieldCheck size={20} />, href: '/admin/security' },
     { label: 'Support Center', icon: <LifeBuoy size={20} />, href: '/admin/support' },

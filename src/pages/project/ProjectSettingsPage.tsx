@@ -29,6 +29,7 @@ import { getProjectById, updateProject, deleteProject } from '../../api/projects
 import type { Project, ProjectPriority, ProjectStatus } from '../../types/projects';
 import { cn } from '../../utils/helpers';
 import InviteMemberModal from '../../components/organization/InviteMemberModal';
+import { AiGatewayService } from '../../services/ai/AiGatewayService';
 
 type SettingsTab =
   | 'general'
@@ -393,61 +394,52 @@ export default function ProjectSettingsPage() {
               )}
 
               {/* ── AI SETTINGS TAB ── */}
-              {activeTab === 'ai-settings' && (
-                <form id="proj-settings-ai" onSubmit={(e) => { e.preventDefault(); setSaveSuccess(true); setTimeout(() => setSaveSuccess(false), 2000); }} className="flex flex-col gap-6">
-                  <div className="flex items-center gap-2">
-                    <BrainCircuit size={16} style={{ color: 'var(--color-accent-teal)' }} />
-                    <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-accent-teal)' }}>Project Copilot Defaults</h3>
-                  </div>
+              {activeTab === 'ai-settings' && (() => {
+                const aiRes = AiGatewayService.getProjectAIResolution(project.id);
+                return (
+                  <div className="flex flex-col gap-6 animate-fadeIn">
+                    <div className="flex items-center gap-2">
+                      <BrainCircuit size={18} style={{ color: 'var(--color-accent-teal)' }} />
+                      <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-accent-teal)' }}>Project AI Configuration</h3>
+                    </div>
 
-                  <div className="flex flex-col gap-4">
-                    <Select
-                      id="sett-ai-llm"
-                      label="Default LLM Model"
-                      options={[
-                        { value: 'GPT-4o', label: 'GPT-4o (OpenAI)' },
-                        { value: 'Claude 3.5 Sonnet', label: 'Claude 3.5 Sonnet (Anthropic)' },
-                        { value: 'Gemini 1.5 Pro', label: 'Gemini 1.5 Pro (Google)' },
-                      ]}
-                      value={aiForm.defaultLlm}
-                      onChange={(e) => setAiForm({ ...aiForm, defaultLlm: e.target.value })}
-                    />
+                    <div className="p-4 rounded-[var(--radius-md)] border flex flex-col gap-4 bg-[var(--color-bg-secondary)]" style={{ borderColor: 'var(--color-border)' }}>
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <span className="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Configuration Source</span>
+                          <p className="text-sm font-bold text-[var(--color-text-primary)] mt-0.5">{aiRes.configurationSource}</p>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                          ● {aiRes.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--color-text-secondary)]">
+                        This project automatically inherits and uses the centrally configured EchoAI platform providers. Project users do not enter separate API keys.
+                      </p>
+                    </div>
 
-                    <Select
-                      id="sett-ai-doc"
-                      label="Document Generation Model"
-                      options={[
-                        { value: 'GPT-4o', label: 'GPT-4o' },
-                        { value: 'Claude 3.5 Sonnet', label: 'Claude 3.5 Sonnet' },
-                      ]}
-                      value={aiForm.docModel}
-                      onChange={(e) => setAiForm({ ...aiForm, docModel: e.target.value })}
-                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-[var(--radius-md)] border bg-[var(--color-bg-primary)] flex flex-col gap-2" style={{ borderColor: 'var(--color-border)' }}>
+                        <span className="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">LLM Provider</span>
+                        <h4 className="text-sm font-bold text-[var(--color-accent-teal)]">{aiRes.llmProvider.name}</h4>
+                        <div className="flex items-center justify-between text-xs mt-1 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                          <span className="text-[var(--color-text-muted)]">Model:</span>
+                          <span className="font-mono text-[var(--color-text-primary)] font-bold">{aiRes.llmProvider.model}</span>
+                        </div>
+                      </div>
 
-                    <div>
-                      <label className="text-sm font-medium mb-1 flex justify-between" style={{ color: 'var(--color-text-secondary)' }}>
-                        <span>Temperature</span>
-                        <span className="font-bold text-xs">{aiForm.temperature}</span>
-                      </label>
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.1"
-                        className="w-full h-1 bg-[var(--color-border)] rounded-lg appearance-none cursor-pointer accent-[var(--color-accent-teal)]"
-                        value={aiForm.temperature}
-                        onChange={(e) => setAiForm({ ...aiForm, temperature: parseFloat(e.target.value) })}
-                      />
+                      <div className="p-4 rounded-[var(--radius-md)] border bg-[var(--color-bg-primary)] flex flex-col gap-2" style={{ borderColor: 'var(--color-border)' }}>
+                        <span className="text-[10px] font-bold text-[var(--color-text-muted)] uppercase tracking-wider">Speech Provider</span>
+                        <h4 className="text-sm font-bold text-[var(--color-accent-violet)]">{aiRes.speechProvider.name}</h4>
+                        <div className="flex items-center justify-between text-xs mt-1 pt-2 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                          <span className="text-[var(--color-text-muted)]">Model:</span>
+                          <span className="font-mono text-[var(--color-text-primary)] font-bold">{aiRes.speechProvider.model}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex justify-end pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
-                    <Button id="btn-save-ai" type="submit" variant="primary" icon={<Save size={14} />}>
-                      Save AI Defaults
-                    </Button>
-                  </div>
-                </form>
-              )}
+                );
+              })()}
 
               {/* ── ARCHIVE & DELETE TAB ── */}
               {activeTab === 'archive-delete' && (

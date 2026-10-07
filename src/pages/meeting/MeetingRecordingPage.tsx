@@ -11,7 +11,8 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
-  FileText
+  FileText,
+  Trash2
 } from 'lucide-react';
 
 import Sidebar from '../../components/dashboard/Sidebar';
@@ -119,6 +120,28 @@ export default function MeetingRecordingPage() {
     }
   };
 
+  const handleDeleteRecording = async () => {
+    if (!meetingId || !meeting) return;
+    if (confirm('Are you sure you want to delete this recording and its transcript? This action cannot be undone.')) {
+      setLoading(true);
+      try {
+        const updatedMeeting = await updateMeeting(meetingId, {
+          recordingStatus: 'Missing',
+          transcriptStatus: 'Missing',
+          recordingInfo: undefined,
+          transcript: [],
+        });
+        setMeeting(updatedMeeting);
+        setTranscript(null);
+        setTranscribeError(null);
+      } catch (e) {
+        console.error('Failed to delete recording:', e);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex" style={{ background: 'var(--color-bg-primary)' }}>
@@ -194,6 +217,7 @@ export default function MeetingRecordingPage() {
               <LiveAudioRecorder
                 onTranscribe={handleTranscribeFile}
                 isTranscribing={transcribing}
+                onDeleteRecording={handleDeleteRecording}
               />
 
               {hasRecording && recInfo ? (
@@ -201,7 +225,7 @@ export default function MeetingRecordingPage() {
                   fileName={recInfo.fileName}
                   durationMinutes={meeting.actualDuration || meeting.expectedDuration}
                   onDownload={() => alert('Downloading audio file')}
-                  onDelete={() => alert('To delete, use Danger Zone settings.')}
+                  onDelete={handleDeleteRecording}
                 />
               ) : null}
 
@@ -212,9 +236,20 @@ export default function MeetingRecordingPage() {
                     <h4 className="font-bold text-sm text-[var(--color-accent-teal)] flex items-center gap-2">
                       <BrainCircuit size={16} /> Speech Transcript ({transcript.provider})
                     </h4>
-                    <span className="text-[10px] uppercase font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">
-                      Transcribed
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-rose-400 hover:bg-rose-500/10 text-xs py-0.5 px-2"
+                        icon={<Trash2 size={12} />}
+                        onClick={handleDeleteRecording}
+                      >
+                        Delete Transcript
+                      </Button>
+                      <span className="text-[10px] uppercase font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">
+                        Transcribed
+                      </span>
+                    </div>
                   </div>
                   <p className="text-xs text-[var(--color-text-primary)] leading-relaxed bg-[var(--color-bg-secondary)] p-3 rounded border" style={{ borderColor: 'var(--color-border)' }}>
                     {transcript.text}

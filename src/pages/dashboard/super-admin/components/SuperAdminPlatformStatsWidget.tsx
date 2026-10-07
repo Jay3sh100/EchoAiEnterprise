@@ -9,7 +9,15 @@ export default function SuperAdminPlatformStatsWidget() {
     return <div className="h-32 rounded-[var(--radius-lg)] bg-[var(--color-bg-card)] animate-pulse border border-[var(--color-border)]" />;
   }
 
-  const { platformStats } = data;
+  const platformStats = data?.platformStats || {
+    totalOrganizations: 0,
+    activeOrganizations: 0,
+    totalRevenue: '$0',
+    mrr: '$0',
+    activeUsers: 0,
+    globalAiTokensUsed: '0',
+    growthRate: '0%'
+  };
 
   const stats = [
     {

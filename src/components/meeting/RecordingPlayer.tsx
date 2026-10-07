@@ -55,10 +55,14 @@ export default function RecordingPlayer({
     };
   }, [isPlaying, playbackSpeed, durationSeconds]);
 
-  // Format MM:SS
+  // Format HH:MM:SS or MM:SS
   const formatTime = (secs: number) => {
-    const mins = Math.floor(secs / 60);
+    const hrs = Math.floor(secs / 3600);
+    const mins = Math.floor((secs % 3600) / 60);
     const remainingSecs = Math.floor(secs % 60);
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
+    }
     return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
   };
 

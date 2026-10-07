@@ -21,7 +21,7 @@ export default function BAMeetings() {
             <Button variant="ghost" size="sm" icon={<Video size={14} />} onClick={() => navigate('/projects/prj_001/meetings/create')}>Create</Button>
           </div>
         </div>
-        
+
         <div className="flex flex-col gap-3 flex-1">
           {schedule.map(meeting => (
             <div key={meeting.id} className="p-4 rounded-[var(--radius-md)] border flex items-center gap-4 transition-colors hover:bg-[var(--color-bg-secondary)]" style={{ borderColor: 'var(--color-border)', opacity: meeting.status === 'completed' ? 0.6 : 1 }}>
@@ -54,7 +54,7 @@ export default function BAMeetings() {
           <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>Recent Meetings</h2>
           <Button variant="ghost" size="sm" onClick={() => navigate('/projects/prj_001/meetings')}>View All</Button>
         </div>
-        
+
         <div className="flex flex-col gap-4 flex-1">
           {recentMeetings.map(rm => (
             <div key={rm.id} className="p-4 rounded-[var(--radius-md)] border flex flex-col gap-3" style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-secondary)' }}>
@@ -73,12 +73,12 @@ export default function BAMeetings() {
                   {rm.transcriptStatus}
                 </div>
               </div>
-              
+
               <div className="p-3 rounded bg-[var(--color-bg-primary)] border border-[var(--color-border)] text-xs text-[var(--color-text-secondary)] flex items-start gap-2">
                 <BrainCircuit size={14} className="text-[var(--color-accent-violet)] shrink-0 mt-0.5" />
                 <span className="italic">"{rm.aiSummary}"</span>
               </div>
-              
+
               <div className="flex items-center justify-between mt-1">
                 <div className="flex items-center gap-2">
                   {rm.documents.map((doc, idx) => (

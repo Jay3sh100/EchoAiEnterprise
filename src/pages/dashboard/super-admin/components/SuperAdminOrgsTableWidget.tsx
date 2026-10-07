@@ -10,7 +10,7 @@ export default function SuperAdminOrgsTableWidget() {
     return <div className="h-96 rounded-[var(--radius-lg)] bg-[var(--color-bg-card)] animate-pulse border border-[var(--color-border)]" />;
   }
 
-  const { organizations } = data;
+  const organizations = data?.organizations || [];
 
   return (
     <div className="bg-[var(--color-bg-card)] rounded-[var(--radius-lg)] border border-[var(--color-border)] overflow-hidden flex flex-col">

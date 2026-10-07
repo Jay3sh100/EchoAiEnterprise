@@ -20,6 +20,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
     role: 'Super Admin',
     widgets: [
       { id: 'w-sa-welcome', componentName: 'SuperAdminWelcomeWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
+      { id: 'w-sa-ai-platform', componentName: 'SuperAdminAIPlatformWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-sa-stats', componentName: 'SuperAdminPlatformStatsWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-sa-orgs', componentName: 'SuperAdminOrgsTableWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-sa-theme', componentName: 'SuperAdminThemeConfigWidget', requiredPermission: 'manage_organization', size: 'full', layoutArea: 'main' },
