@@ -408,6 +408,8 @@ export default function App() {
             <Route path="/dashboard/business-analyst" element={<BusinessAnalystDashboardPage />} />
             <Route path="/dashboard/product-manager" element={<ProductManagerDashboardPage />} />
             <Route path="/pm/dashboard" element={<ProjectManagerDashboardPage />} />
+            <Route path="/dashboard/project-manager" element={<Navigate to="/pm/dashboard" replace />} />
+            <Route path="/dashboard/developer" element={<Navigate to="/developer" replace />} />
             
             {/* Developer Nested Routes */}
             <Route path="/developer" element={<DeveloperDashboardLayout />}>

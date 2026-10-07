@@ -34,13 +34,13 @@ export const RolePermissionsMatrix: Record<string, PermissionAction[]> = {
   ],
   'Project Manager': [
     'view_dashboard', 'view_all_projects', 'create_project', 'edit_project', 
-    'view_reports', 'view_documents', 'edit_documents'
+    'manage_team', 'view_reports', 'view_documents', 'edit_documents'
   ],
   'Business Analyst': [
     'view_dashboard', 'view_all_projects', 'edit_project', 'view_documents', 'edit_documents'
   ],
   'Developer': [
-    'view_dashboard', 'view_documents'
+    'view_dashboard', 'view_all_projects', 'view_documents'
   ],
   'QA Engineer': [
     'view_dashboard', 'view_documents'

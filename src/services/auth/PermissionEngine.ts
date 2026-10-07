@@ -28,11 +28,17 @@ export class PermissionEngine {
     return actions.every(action => this.hasPermission(role, action));
   }
 
-  private static normalizeRole(role: string): string {
+  public static normalizeRole(role: string): string {
+    if (!role) return '';
+
     // Map common executive aliases to 'Executive'
     const execAliases = ['CEO', 'Chief Executive Officer', 'CTO', 'COO', 'VP Engineering', 'PMO Director', 'Delivery Director'];
     if (execAliases.includes(role)) return 'Executive';
     
+    // Map QA aliases to 'QA'
+    const qaAliases = ['QA Engineer', 'QA Lead', 'Senior QA Engineer', 'QA'];
+    if (qaAliases.includes(role)) return 'QA';
+
     return role;
   }
 }

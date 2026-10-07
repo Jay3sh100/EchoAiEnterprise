@@ -6,6 +6,8 @@ import ThreeBackground from './components/ThreeBackground';
 import { useAuth } from '../../authentication/hooks/useAuth';
 import { MOCK_USERS } from '../../authentication/mock/mockUsers';
 
+import { PermissionEngine } from '../../services/auth/PermissionEngine';
+
 export default function EnterpriseLoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -28,19 +30,23 @@ export default function EnterpriseLoginPage() {
           throw new Error("User not found");
         }
         login(user);
-        // The routing logic is handled securely after auth completes via App.tsx Redirects
-        // But we want to simulate the transport directly
+        
+        const role = user.currentOrganization?.role || '';
+        const normalizedRole = PermissionEngine.normalizeRole(role);
         
         let path = '/projects';
-        if (demoEmail === 'owner@echoai.demo') path = '/dashboard/organization-owner';
-        if (demoEmail === 'ba@echoai.demo') path = '/dashboard/business-analyst';
-        if (demoEmail === 'pm@echoai.demo') path = '/pm/dashboard';
-        if (demoEmail === 'product@echoai.demo') path = '/dashboard/product-manager';
-        if (demoEmail === 'developer@echoai.demo') path = '/developer';
-        if (demoEmail === 'qa@echoai.demo') path = '/dashboard/qa';
-        if (demoEmail === 'executive@echoai.demo') path = '/dashboard/executive';
-        if (demoEmail === 'client@echoai.demo') path = '/dashboard/client';
-        if (demoEmail === 'admin@echoai.ai') path = '/admin';
+        switch (normalizedRole) {
+          case 'Super Admin': path = '/admin'; break;
+          case 'Organization Owner': path = '/dashboard/organization-owner'; break;
+          case 'Business Analyst': path = '/dashboard/business-analyst'; break;
+          case 'Product Manager': path = '/dashboard/product-manager'; break;
+          case 'Project Manager': path = '/pm/dashboard'; break;
+          case 'Developer': path = '/developer'; break;
+          case 'QA': path = '/dashboard/qa'; break;
+          case 'Executive': path = '/dashboard/executive'; break;
+          case 'Client': path = '/dashboard/client'; break;
+          default: path = '/projects';
+        }
 
         navigate(path);
       } catch (err) {

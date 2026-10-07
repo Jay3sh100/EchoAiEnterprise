@@ -7,13 +7,16 @@ import { MOCK_EXEC_DATA } from '../../pages/dashboard/executive/mockExecutiveDat
 import { MOCK_PM_DATA } from '../../pages/dashboard/product-manager/mockPMData';
 import { MOCK_PROJECT_MANAGER_DATA } from '../../pages/dashboard/project-manager/mockProjectManagerData';
 import { MOCK_QA_DATA } from '../../pages/dashboard/qa/mockQAData';
+import { MOCK_BA_DATA } from '../../pages/dashboard/business-analyst/mockBAData';
 import { MockApiSimulator } from './MockApiSimulator';
 import { MockDatabase } from './MockDatabase';
+import { PermissionEngine } from '../auth/PermissionEngine';
 
 export class DashboardDataService {
   public static async getDashboardData(role: string, currentUser?: any) {
     let data;
-    switch (role) {
+    const normalizedRole = PermissionEngine.normalizeRole(role);
+    switch (normalizedRole) {
       case 'Super Admin': data = MOCK_SUPER_ADMIN_DATA; break;
       case 'Organization Owner': data = { ...MOCK_ORG_DATA, ...MOCK_ORG_OWNER_DATA }; break;
       case 'Client': data = MOCK_CLIENT_DATA; break;
@@ -22,12 +25,13 @@ export class DashboardDataService {
       case 'Product Manager': data = MOCK_PM_DATA; break;
       case 'Project Manager': data = MOCK_PROJECT_MANAGER_DATA; break;
       case 'QA': data = MOCK_QA_DATA; break;
+      case 'Business Analyst': data = MOCK_BA_DATA; break;
       default: data = {};
     }
     
     // Inject filtered global mock projects
     if (currentUser) {
-      const allowedProjects = MockDatabase.getProjectsForUser(currentUser.id, role);
+      const allowedProjects = MockDatabase.getProjectsForUser(currentUser.id, normalizedRole);
       
       const enrichedProjects = allowedProjects.map(p => ({
         ...p,
@@ -39,12 +43,12 @@ export class DashboardDataService {
         ba: 'Sarah BA'
       }));
       
-      if (role === 'Organization Owner' || role === 'Executive' || role === 'Client') {
+      if (normalizedRole === 'Organization Owner' || normalizedRole === 'Executive' || normalizedRole === 'Client') {
         data = { ...data, projects: enrichedProjects };
       }
       
       // For Developer and QA, inject the first allowed project name into their dashboard user header
-      if (role === 'Developer' || role === 'QA') {
+      if (normalizedRole === 'Developer' || normalizedRole === 'QA') {
         if (allowedProjects.length > 0) {
           data = { 
             ...data, 

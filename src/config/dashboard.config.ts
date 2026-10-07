@@ -72,7 +72,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
     widgets: [
       { id: 'w-qa-actions', componentName: 'QAQuickActionsWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-qa-summary', componentName: 'QASummaryCardsWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
-      { id: 'w-qa-priorities', componentName: 'QAAITestPrioritiesWidget', requiredPermission: 'manage_ai_platform', size: 'full', layoutArea: 'main' },
+      { id: 'w-qa-priorities', componentName: 'QAAITestPrioritiesWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-qa-quick', componentName: 'QAQuickWidgets', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
 
       { id: 'w-qa-updates', componentName: 'QARecentUpdatesWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'aside' },
@@ -86,7 +86,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
       { id: 'w-dev-sprint', componentName: 'DevSprintBoardWidget', requiredPermission: 'view_all_projects', size: 'full', layoutArea: 'main' },
       { id: 'w-dev-activity', componentName: 'DevActivityWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
 
-      { id: 'w-dev-ai-recs', componentName: 'DevAIRecommendationsWidget', requiredPermission: 'manage_ai_platform', size: 'full', layoutArea: 'aside' },
+      { id: 'w-dev-ai-recs', componentName: 'DevAIRecommendationsWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'aside' },
     ]
   },
   {
@@ -96,7 +96,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
       { id: 'w-exec-alerts', componentName: 'ExecAlertsWidget', requiredPermission: 'view_reports', size: 'twothirds', layoutArea: 'main' },
       { id: 'w-exec-decisions', componentName: 'ExecDecisionsAndMilestonesWidget', requiredPermission: 'view_reports', size: 'twothirds', layoutArea: 'main' },
 
-      { id: 'w-exec-copilot', componentName: 'ExecCopilotWidget', requiredPermission: 'manage_ai_platform', size: 'full', layoutArea: 'aside' },
+      { id: 'w-exec-copilot', componentName: 'ExecCopilotWidget', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'aside' },
     ]
   },
   {
@@ -107,7 +107,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
       { id: 'w-ba-reqs', componentName: 'BARequirements', requiredPermission: 'view_documents', size: 'full', layoutArea: 'main' },
       { id: 'w-ba-docs', componentName: 'BADocumentsAndDecisions', requiredPermission: 'view_documents', size: 'full', layoutArea: 'main' },
       { id: 'w-ba-risks', componentName: 'BAActionItemsAndRisks', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
-      { id: 'w-ba-ai', componentName: 'BAAIFeatures', requiredPermission: 'manage_ai_platform', size: 'full', layoutArea: 'main' },
+      { id: 'w-ba-ai', componentName: 'BAAIFeatures', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
 
       { id: 'w-ba-right', componentName: 'BARightSidebar', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'aside' },
     ]
@@ -117,7 +117,7 @@ export const DASHBOARD_REGISTRY: DashboardLayout[] = [
     widgets: [
       { id: 'w-prod-welcome', componentName: 'PMWelcomeAndOverview', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-prod-roadmap', componentName: 'PMRoadmapAndFeatures', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
-      { id: 'w-prod-intel', componentName: 'PMIntelligence', requiredPermission: 'manage_ai_platform', size: 'full', layoutArea: 'main' },
+      { id: 'w-prod-intel', componentName: 'PMIntelligence', requiredPermission: 'view_dashboard', size: 'full', layoutArea: 'main' },
       { id: 'w-prod-sprint', componentName: 'PMSprintAndRelease', requiredPermission: 'view_all_projects', size: 'full', layoutArea: 'main' },
       { id: 'w-prod-voice', componentName: 'PMCustomerVoice', requiredPermission: 'view_reports', size: 'full', layoutArea: 'main' },
       { id: 'w-prod-metrics', componentName: 'PMMetricsAndActivity', requiredPermission: 'view_reports', size: 'full', layoutArea: 'main' },

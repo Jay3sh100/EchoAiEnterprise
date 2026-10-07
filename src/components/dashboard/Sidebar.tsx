@@ -174,13 +174,16 @@ export default function Sidebar({ org }: SidebarProps) {
             // Determine dynamic target based on role if dashboard is selected
             let targetHref = item.href;
             if (item.id === 'nav-dashboard') {
-              if (role === 'Business Analyst') targetHref = '/dashboard/business-analyst';
-              else if (role === 'Product Manager') targetHref = '/dashboard/product-manager';
-              else if (role === 'Project Manager') targetHref = '/dashboard/project-manager';
-              else if (role === 'Developer') targetHref = '/dashboard/developer';
-              else if (role === 'QA Engineer' || role === 'QA Lead' || role === 'Senior QA Engineer') targetHref = '/dashboard/qa';
-              else if (role === 'Executive') targetHref = '/dashboard/executive';
-              else if (role === 'Organization Owner') targetHref = '/dashboard/organization-owner';
+              const normalizedRole = PermissionEngine.normalizeRole(role);
+              if (normalizedRole === 'Business Analyst') targetHref = '/dashboard/business-analyst';
+              else if (normalizedRole === 'Product Manager') targetHref = '/dashboard/product-manager';
+              else if (normalizedRole === 'Project Manager') targetHref = '/pm/dashboard';
+              else if (normalizedRole === 'Developer') targetHref = '/developer';
+              else if (normalizedRole === 'QA') targetHref = '/dashboard/qa';
+              else if (normalizedRole === 'Executive') targetHref = '/dashboard/executive';
+              else if (normalizedRole === 'Organization Owner') targetHref = '/dashboard/organization-owner';
+              else if (normalizedRole === 'Super Admin') targetHref = '/admin';
+              else if (normalizedRole === 'Client') targetHref = '/dashboard/client';
             }
 
             return (
