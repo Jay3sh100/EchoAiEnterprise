@@ -21,7 +21,7 @@ import RecordingPlayer from '../../components/meeting/RecordingPlayer';
 import LiveAudioRecorder from '../../components/meeting/LiveAudioRecorder';
 
 import { useAppData } from '../../hooks/useAppData';
-import { getMeetingById } from '../../api/meetings';
+import { getMeetingById, updateMeeting } from '../../api/meetings';
 import type { Meeting } from '../../types/meetings';
 import { SpeechService } from '../../services/speech/SpeechService';
 import { SpeechTranscript } from '../../services/speech/SpeechProvider';
@@ -39,13 +39,27 @@ export default function MeetingRecordingPage() {
   const [transcribeError, setTranscribeError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load meeting
+  // Load meeting & existing transcript
   const fetchMeetingDetails = useCallback(async () => {
     if (!meetingId) return;
     setLoading(true);
     try {
       const res = await getMeetingById(meetingId);
       setMeeting(res);
+      if (res && res.transcript && res.transcript.length > 0) {
+        setTranscript({
+          id: `tr_${res.id}`,
+          text: res.transcript.map(t => `${t.speaker}: ${t.text}`).join('\n'),
+          utterances: res.transcript.map(t => ({
+            speaker: t.speaker,
+            text: t.text,
+            start: 0,
+            end: 0
+          })),
+          provider: 'ElevenLabs',
+          createdAt: res.updatedAt || new Date().toISOString()
+        });
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -63,8 +77,36 @@ export default function MeetingRecordingPage() {
     try {
       const result = await SpeechService.transcribe(file);
       setTranscript(result);
+
+      // Persist transcript against meeting record
+      if (meetingId && meeting) {
+        const formattedUtterances = (result.utterances || []).map((u, i) => ({
+          id: `u_${i}_${Date.now()}`,
+          speaker: u.speaker || `Speaker ${i + 1}`,
+          text: u.text,
+          timestamp: `${Math.floor((u.start || 0) / 60).toString().padStart(2, '0')}:${Math.floor((u.start || 0) % 60).toString().padStart(2, '0')}`,
+          confidence: 0.96,
+        }));
+
+        const updatedMeeting = await updateMeeting(meetingId, {
+          recordingStatus: 'Available',
+          transcriptStatus: 'Available',
+          recordingInfo: {
+            fileName: file.name,
+            fileSize: `${(file.size / 1024).toFixed(1)} KB`,
+            audioQuality: 'Stereo HD',
+            recordedBy: meeting.owner || 'Business Analyst',
+            uploadedBy: meeting.owner || 'Business Analyst',
+            recordingSource: 'Live Audio Studio (ElevenLabs)',
+          },
+          transcript: formattedUtterances,
+        });
+
+        setMeeting(updatedMeeting);
+      }
     } catch (err: any) {
       setTranscribeError(err.message || 'Speech-to-text transcription failed.');
+      throw err; // Re-throw so LiveAudioRecorder shows retry state
     } finally {
       setTranscribing(false);
     }

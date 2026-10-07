@@ -6,7 +6,95 @@ import type {
 } from '../types/meetings';
 import { AiRuntime } from '../services/ai/AiRuntime';
 
-let meetingsStore: Meeting[] = [];
+const DEFAULT_MEETINGS: Meeting[] = [
+  {
+    id: 'mtg_101',
+    projectId: 'prj_001',
+    title: 'Sprint 14 Architecture Sync & Scope Review',
+    description: 'Review system architecture, payment refund API contracts, and QA test plan for Sprint 14.',
+    agenda: '1. Payment API Contracts\n2. Idempotency Keys\n3. Release Confidence Metrics',
+    meetingType: 'Sprint Planning',
+    status: 'Upcoming',
+    date: '2026-10-07',
+    time: '10:00 AM',
+    expectedDuration: 45,
+    actualDuration: 45,
+    platform: 'Zoom',
+    owner: 'Sarah Connor (BA)',
+    participantsCount: 4,
+    recordingStatus: 'Missing',
+    transcriptStatus: 'Missing',
+    aiStatus: 'Pending',
+    participants: [
+      { id: 'p1', name: 'Sarah Connor', role: 'Business Analyst', speakingTime: 300 },
+      { id: 'p2', name: 'Mike Johnson', role: 'Lead Developer', speakingTime: 450 },
+      { id: 'p3', name: 'Lisa Chen', role: 'QA Lead', speakingTime: 200 },
+      { id: 'p4', name: 'Jessica Miller', role: 'Product Manager', speakingTime: 150 },
+    ],
+    timeline: [
+      { id: 't1', timestamp: '00:00', type: 'start', message: 'Meeting started by Sarah Connor.' },
+    ],
+    createdAt: '2026-10-07T09:00:00Z',
+    updatedAt: '2026-10-07T09:00:00Z',
+  },
+  {
+    id: 'mtg_102',
+    projectId: 'prj_001',
+    title: 'Client Stakeholder Requirements Gathering',
+    description: 'Initial discovery call with Acme Corp to capture functional requirements.',
+    agenda: '1. User Roles\n2. Security Requirements\n3. Integration Scope',
+    meetingType: 'Client',
+    status: 'Completed',
+    date: '2026-10-06',
+    time: '02:00 PM',
+    expectedDuration: 60,
+    actualDuration: 55,
+    platform: 'Google Meet',
+    owner: 'Sarah Connor (BA)',
+    participantsCount: 3,
+    recordingStatus: 'Available',
+    transcriptStatus: 'Available',
+    aiStatus: 'Completed',
+    recordingInfo: {
+      fileName: 'acme_corp_discovery.mp3',
+      fileSize: '14.2 MB',
+      audioQuality: 'HD Stereo',
+      recordedBy: 'Sarah Connor',
+      uploadedBy: 'Sarah Connor',
+      recordingSource: 'Google Meet',
+    },
+    participants: [
+      { id: 'p10', name: 'Sarah Connor', role: 'Business Analyst', speakingTime: 600 },
+      { id: 'p11', name: 'David Smith', role: 'Client Executive', speakingTime: 800 },
+      { id: 'p12', name: 'Emma Davis', role: 'Product Owner', speakingTime: 400 },
+    ],
+    timeline: [
+      { id: 't10', timestamp: '00:00', type: 'start', message: 'Discovery call initiated.' },
+    ],
+    createdAt: '2026-10-06T14:00:00Z',
+    updatedAt: '2026-10-06T15:00:00Z',
+  }
+];
+
+function loadMeetingsStore(): Meeting[] {
+  try {
+    const saved = localStorage.getItem('echoai_meetings_store');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return DEFAULT_MEETINGS;
+}
+
+function saveMeetingsStore(meetings: Meeting[]) {
+  meetingsStore = meetings;
+  try {
+    localStorage.setItem('echoai_meetings_store', JSON.stringify(meetings));
+  } catch {}
+}
+
+let meetingsStore: Meeting[] = loadMeetingsStore();
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -119,6 +207,7 @@ export async function createMeeting(
   };
 
   meetingsStore.unshift(newMeeting);
+  saveMeetingsStore(meetingsStore);
   return newMeeting;
 }
 
@@ -146,6 +235,7 @@ export async function duplicateMeeting(meetingId: string): Promise<Meeting> {
   };
 
   meetingsStore.unshift(dup);
+  saveMeetingsStore(meetingsStore);
   return dup;
 }
 
@@ -164,6 +254,7 @@ export async function updateMeeting(
     updatedAt: new Date().toISOString(),
   };
 
+  saveMeetingsStore(meetingsStore);
   return meetingsStore[idx];
 }
 
@@ -171,6 +262,7 @@ export async function updateMeeting(
 export async function deleteMeeting(meetingId: string): Promise<void> {
   await delay(300);
   meetingsStore = meetingsStore.filter((m) => m.id !== meetingId);
+  saveMeetingsStore(meetingsStore);
 }
 
 // ── IMPORT MEETING ──
