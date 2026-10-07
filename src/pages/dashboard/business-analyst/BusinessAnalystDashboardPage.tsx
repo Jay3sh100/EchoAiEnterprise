@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
@@ -11,6 +12,7 @@ import { DASHBOARD_REGISTRY } from '../../../config/dashboard.config';
 import { useAuth } from '../../../authentication/hooks/useAuth';
 
 function BusinessAnalystDashboardContent() {
+  const navigate = useNavigate();
   const { org } = useAppData();
   const { currentUser } = useAuth();
   const role = currentUser?.currentOrganization?.role || 'Business Analyst';
@@ -39,7 +41,7 @@ function BusinessAnalystDashboardContent() {
               <Button variant="primary" size="sm" icon={<Plus size={14} />}>Create Requirement</Button>
               <Button variant="secondary" size="sm" icon={<Plus size={14} />}>Create Change Request</Button>
               <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]">Generate BRD</Button>
-              <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]">Create Meeting</Button>
+              <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)]" onClick={() => navigate('/projects/prj_001/meetings/create')}>Create Meeting</Button>
               <div className="flex-1"></div>
               <div className="relative hidden sm:block w-64">
                 <input 

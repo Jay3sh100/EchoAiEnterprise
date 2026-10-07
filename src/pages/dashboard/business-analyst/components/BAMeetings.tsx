@@ -1,12 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDashboardData } from '../../../../context/DashboardDataContext';
 import { Video, Users, FileText, CheckCircle2, PlayCircle, Clock, BrainCircuit } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
 
 export default function BAMeetings() {
+  const navigate = useNavigate();
   const { data, loading } = useDashboardData();
   if (loading || !data) return <div className="p-8 flex justify-center w-full h-full items-center min-h-[100px]"><div className="w-6 h-6 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin"></div></div>;
-  const {  schedule, recentMeetings  } = data;
+  const { schedule, recentMeetings } = data;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fadeIn">
@@ -14,7 +16,7 @@ export default function BAMeetings() {
       <div className="p-5 rounded-[var(--radius-lg)] border flex flex-col h-full" style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-card)' }}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>Today's Schedule</h2>
-          <Button variant="ghost" size="sm" icon={<Video size={14} />}>Create</Button>
+          <Button variant="ghost" size="sm" icon={<Video size={14} />} onClick={() => navigate('/projects/prj_001/meetings/create')}>Create</Button>
         </div>
         
         <div className="flex flex-col gap-3 flex-1">
@@ -33,11 +35,9 @@ export default function BAMeetings() {
               </div>
               <div>
                 {meeting.status === 'completed' ? (
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                    <CheckCircle2 size={16} />
-                  </div>
+                  <Button variant="ghost" size="sm" className="text-xs text-[var(--color-accent-teal)]" onClick={() => navigate('/projects/prj_001/meetings/mtg_101/recording')}>Audio</Button>
                 ) : (
-                  <Button variant="primary" size="sm">Join</Button>
+                  <Button variant="primary" size="sm" onClick={() => navigate('/projects/prj_001/meetings/mtg_101/recording')}>Join</Button>
                 )}
               </div>
             </div>
@@ -49,7 +49,7 @@ export default function BAMeetings() {
       <div className="p-5 rounded-[var(--radius-lg)] border flex flex-col h-full" style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-card)' }}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-secondary)' }}>Recent Meetings</h2>
-          <Button variant="ghost" size="sm">View All</Button>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/projects/prj_001/meetings')}>View All</Button>
         </div>
         
         <div className="flex flex-col gap-4 flex-1">
@@ -85,7 +85,7 @@ export default function BAMeetings() {
                     </span>
                   ))}
                 </div>
-                <Button variant="ghost" size="sm" icon={<PlayCircle size={14} />}>Open</Button>
+                <Button variant="ghost" size="sm" icon={<PlayCircle size={14} />} onClick={() => navigate('/projects/prj_001/meetings/mtg_101/recording')}>Open STT</Button>
               </div>
             </div>
           ))}
