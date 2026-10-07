@@ -1,12 +1,17 @@
 // ── Meeting Recording Page ───────────────────────────────────────────────────
 // Route: /projects/:projectId/meetings/:meetingId/recording
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   Info,
   AudioLines,
+  BrainCircuit,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  FileText
 } from 'lucide-react';
 
 import Sidebar from '../../components/dashboard/Sidebar';
@@ -17,6 +22,8 @@ import RecordingPlayer from '../../components/meeting/RecordingPlayer';
 import { useAppData } from '../../hooks/useAppData';
 import { getMeetingById } from '../../api/meetings';
 import type { Meeting } from '../../types/meetings';
+import { SpeechService } from '../../services/speech/SpeechService';
+import { SpeechTranscript } from '../../services/speech/SpeechProvider';
 
 export default function MeetingRecordingPage() {
   const { org: MOCK_ORG } = useAppData();
@@ -26,6 +33,10 @@ export default function MeetingRecordingPage() {
 
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcript, setTranscript] = useState<SpeechTranscript | null>(null);
+  const [transcribeError, setTranscribeError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load meeting
   const fetchMeetingDetails = useCallback(async () => {
@@ -44,6 +55,26 @@ export default function MeetingRecordingPage() {
   useEffect(() => {
     fetchMeetingDetails();
   }, [fetchMeetingDetails]);
+
+  const handleTranscribeFile = async (file: File) => {
+    setTranscribing(true);
+    setTranscribeError(null);
+    try {
+      const result = await SpeechService.transcribe(file);
+      setTranscript(result);
+    } catch (err: any) {
+      setTranscribeError(err.message || 'Speech-to-text transcription failed.');
+    } finally {
+      setTranscribing(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleTranscribeFile(file);
+    }
+  };
 
   if (loading) {
     return (
@@ -78,6 +109,7 @@ export default function MeetingRecordingPage() {
 
   const hasRecording = meeting.recordingStatus === 'Available' && meeting.recordingInfo;
   const recInfo = meeting.recordingInfo;
+  const activeProvider = SpeechService.getActiveProviderId();
 
   return (
     <div
@@ -103,9 +135,9 @@ export default function MeetingRecordingPage() {
             </Button>
             <div className="h-6 w-px" style={{ background: 'var(--color-border)' }} />
             <div>
-              <h2 className="text-xl font-bold tracking-tight">Audio Studio</h2>
+              <h2 className="text-xl font-bold tracking-tight">Audio Studio & STT</h2>
               <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
-                Audio playback workspace for <strong>{meeting.title}</strong>.
+                Audio playback & ElevenLabs transcription workspace for <strong>{meeting.title}</strong>.
               </p>
             </div>
           </div>
@@ -126,7 +158,42 @@ export default function MeetingRecordingPage() {
                 <div className="rounded-[var(--radius-lg)] border p-12 text-center" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
                   <AudioLines size={40} className="mx-auto mb-3 opacity-30 text-[var(--color-warning)]" />
                   <h4 className="font-bold text-xs" style={{ color: 'var(--color-text-primary)' }}>Recording Missing</h4>
-                  <p className="text-[10px] mt-1" style={{ color: 'var(--color-text-muted)' }}>Audio capture was not enabled or is still processing in transcription queues.</p>
+                  <p className="text-[10px] mt-1" style={{ color: 'var(--color-text-muted)' }}>Audio capture was not enabled or is awaiting transcription.</p>
+                </div>
+              )}
+
+              {/* Transcript Output Card */}
+              {transcript && (
+                <div className="rounded-[var(--radius-lg)] border p-5 bg-[var(--color-bg-card)] flex flex-col gap-3" style={{ borderColor: 'var(--color-accent-teal)/40' }}>
+                  <div className="flex justify-between items-center border-b pb-2" style={{ borderColor: 'var(--color-border)' }}>
+                    <h4 className="font-bold text-sm text-[var(--color-accent-teal)] flex items-center gap-2">
+                      <BrainCircuit size={16} /> Speech Transcript ({transcript.provider})
+                    </h4>
+                    <span className="text-[10px] uppercase font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">
+                      Transcribed
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--color-text-primary)] leading-relaxed bg-[var(--color-bg-secondary)] p-3 rounded border" style={{ borderColor: 'var(--color-border)' }}>
+                    {transcript.text}
+                  </p>
+                  {transcript.utterances && (
+                    <div className="flex flex-col gap-2 mt-2">
+                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">Speaker Breakdown</h5>
+                      {transcript.utterances.map((u, i) => (
+                        <div key={i} className="text-xs p-2 rounded bg-[var(--color-bg-primary)] border" style={{ borderColor: 'var(--color-border)' }}>
+                          <span className="font-bold text-[var(--color-accent-violet)]">{u.speaker || 'Speaker'}: </span>
+                          <span className="text-[var(--color-text-secondary)]">{u.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {transcribeError && (
+                <div className="p-4 rounded-[var(--radius-md)] bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
+                  <AlertCircle size={16} />
+                  <span>{transcribeError}</span>
                 </div>
               )}
             </div>
@@ -144,6 +211,13 @@ export default function MeetingRecordingPage() {
 
                 <div className="flex flex-col gap-3 text-xs leading-normal">
                   <div>
+                    <span style={{ color: 'var(--color-text-muted)' }}>STT Provider</span>
+                    <p className="font-semibold capitalize mt-0.5" style={{ color: 'var(--color-accent-violet)' }}>
+                      {activeProvider}
+                    </p>
+                  </div>
+
+                  <div>
                     <span style={{ color: 'var(--color-text-muted)' }}>File Name</span>
                     <p className="font-semibold break-all mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
                       {recInfo?.fileName || 'N/A'}
@@ -156,40 +230,43 @@ export default function MeetingRecordingPage() {
                       {recInfo?.fileSize || 'N/A'}
                     </p>
                   </div>
-
-                  <div>
-                    <span style={{ color: 'var(--color-text-muted)' }}>Audio Quality</span>
-                    <p className="font-semibold mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
-                      {recInfo?.audioQuality || 'N/A'}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span style={{ color: 'var(--color-text-muted)' }}>Recorded By</span>
-                    <p className="font-semibold mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
-                      {recInfo?.recordedBy || 'N/A'}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span style={{ color: 'var(--color-text-muted)' }}>Recording Source</span>
-                    <p className="font-semibold mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
-                      {recInfo?.recordingSource || 'N/A'}
-                    </p>
-                  </div>
                 </div>
               </div>
 
-              {/* Replace/Delete utilities cards */}
+              {/* Upload & Transcribe Utility */}
               <div
                 className="rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3"
                 style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}
               >
                 <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
-                  Recording Tools
+                  Speech-to-Text Actions
                 </h3>
-                <Button variant="secondary" className="w-full text-xs font-semibold" onClick={() => alert('Replace recording triggered')}>
-                  Replace Audio File
+
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="audio/*"
+                  className="hidden"
+                />
+
+                <Button
+                  variant="primary"
+                  className="w-full text-xs font-semibold bg-[var(--color-accent-violet)] hover:bg-[var(--color-accent-violet)]/90 border-none"
+                  icon={<Upload size={14} />}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={transcribing}
+                >
+                  {transcribing ? 'Transcribing with ElevenLabs...' : 'Upload & Transcribe Audio'}
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  className="w-full text-xs font-semibold border"
+                  onClick={() => handleTranscribeFile(new File(['dummy audio content'], 'demo_recording.mp3', { type: 'audio/mp3' }))}
+                  disabled={transcribing}
+                >
+                  Run Demo STT Pipeline
                 </Button>
               </div>
             </div>

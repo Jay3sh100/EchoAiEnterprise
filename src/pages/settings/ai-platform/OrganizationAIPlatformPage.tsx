@@ -170,20 +170,32 @@ export default function OrganizationAIPlatformPage() {
                       <select 
                         className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-sm)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
                         value={config.speechToText.provider}
-                        onChange={(e) => setConfig({ ...config, speechToText: { ...config.speechToText, provider: e.target.value } })}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setConfig({ ...config, speechToText: { ...config.speechToText, provider: val } });
+                          localStorage.setItem('speech_provider', val);
+                        }}
                       >
+                        <option value="elevenlabs">ElevenLabs Speech-to-Text (Scribe)</option>
                         <option value="whisper">OpenAI Whisper</option>
                         <option value="google">Google Cloud STT</option>
+                        <option value="mock">Mock Speech Service (Demo)</option>
                       </select>
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-1 block">API Key</label>
                       <input 
                         type="password" 
-                        placeholder="sk-..."
+                        placeholder="ElevenLabs / Provider API Key..."
                         className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-sm)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
                         value={config.speechToText.apiKey}
-                        onChange={(e) => setConfig({ ...config, speechToText: { ...config.speechToText, apiKey: e.target.value } })}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setConfig({ ...config, speechToText: { ...config.speechToText, apiKey: val } });
+                          if (config.speechToText.provider === 'elevenlabs') {
+                            localStorage.setItem('elevenlabs_api_key', val);
+                          }
+                        }}
                       />
                     </div>
                   </div>
