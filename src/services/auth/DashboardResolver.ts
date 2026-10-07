@@ -24,7 +24,7 @@ export class DashboardResolver {
       case ROLES.EXECUTIVE:
         return '/dashboard/executive';
       case ROLES.PROJECT_MANAGER:
-        return '/pm/dashboard';
+        return '/dashboard/project-manager';
       case ROLES.PRODUCT_MANAGER:
         return '/dashboard/product-manager';
       case ROLES.BUSINESS_ANALYST:

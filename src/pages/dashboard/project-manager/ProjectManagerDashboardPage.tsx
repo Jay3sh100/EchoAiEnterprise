@@ -1,22 +1,31 @@
 import React from 'react';
-import { useDashboardData } from '../../../context/DashboardDataContext';
+import { useDashboardData, DashboardDataProvider } from '../../../context/DashboardDataContext';
 import Sidebar from '../../../components/dashboard/Sidebar';
 import DashboardHeader from '../../../components/dashboard/DashboardHeader';
 import { useAppData } from '../../../hooks/useAppData';
 import { useAuth } from '../../../authentication/hooks/useAuth';
-
 import { Share2, FileText, BrainCircuit, ChevronDown } from 'lucide-react';
 import Button from '../../../components/ui/Button';
-
 import DashboardRenderer from '../../../components/dashboard/DashboardRenderer';
 import { DASHBOARD_REGISTRY } from '../../../config/dashboard.config';
 
-export default function ProjectManagerDashboardPage() {
+function PMDashboardContent() {
   const { org } = useAppData();
   const { currentUser } = useAuth();
   const { data, loading } = useDashboardData();
-  if (loading || !data) return <div className="p-8 flex justify-center w-full h-full items-center min-h-[100px]"><div className="w-6 h-6 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin"></div></div>;
-  const {  user  } = data;
+
+  if (loading || !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg-primary)]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-[var(--color-accent-teal)] rounded-full border-t-transparent animate-spin" />
+          <span className="text-xs font-semibold text-[var(--color-text-muted)]">Loading Project Manager Workspace...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const user = data.user || { name: 'Alex Project', currentProject: 'Payment Gateway Platform', currentSprint: 'Sprint 12' };
   const role = currentUser?.currentOrganization?.role || 'Project Manager';
   const layout = DASHBOARD_REGISTRY.find(l => l.role === 'Project Manager') || { role: 'Project Manager', widgets: [] };
 
@@ -42,14 +51,14 @@ export default function ProjectManagerDashboardPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-                  Good Morning, {user.name.split(' ')[0]} 👋
+                  Good Morning, {user.name ? user.name.split(' ')[0] : 'Manager'} 👋
                 </h1>
                 <div className="flex items-center gap-2 mt-2">
                   <Button variant="ghost" size="sm" className="bg-[var(--color-bg-secondary)] border text-xs" style={{ borderColor: 'var(--color-border)' }}>
-                    {user.currentProject} <ChevronDown size={12} className="ml-1" />
+                    {user.currentProject || 'Project'} <ChevronDown size={12} className="ml-1" />
                   </Button>
                   <span className="text-[var(--color-text-muted)] mx-1">•</span>
-                  <span className="text-sm font-medium text-[var(--color-accent-teal)]">{user.currentSprint}</span>
+                  <span className="text-sm font-medium text-[var(--color-accent-teal)]">{user.currentSprint || 'Sprint 12'}</span>
                 </div>
               </div>
 
@@ -73,5 +82,16 @@ export default function ProjectManagerDashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProjectManagerDashboardPage() {
+  const { currentUser } = useAuth();
+  const role = currentUser?.currentOrganization?.role || 'Project Manager';
+
+  return (
+    <DashboardDataProvider role={role}>
+      <PMDashboardContent />
+    </DashboardDataProvider>
   );
 }
