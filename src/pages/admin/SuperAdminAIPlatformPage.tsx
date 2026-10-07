@@ -34,7 +34,7 @@ export default function SuperAdminAIPlatformPage() {
 
   // Input states for Gemini
   const [geminiKey, setGeminiKey] = useState('');
-  const [geminiModel, setGeminiModel] = useState('gemini-1.5-pro');
+  const [geminiModel, setGeminiModel] = useState('gemini-1.5-flash');
   const [testingGemini, setTestingGemini] = useState(false);
   const [savingGemini, setSavingGemini] = useState(false);
   const [geminiFeedback, setGeminiFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -437,13 +437,16 @@ export default function SuperAdminAIPlatformPage() {
               <div className="flex flex-col gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#64748b]">Configured Model</label>
                 <select
-                  className="w-full bg-[#050b14] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#050b14] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 font-mono"
                   value={geminiModel}
                   onChange={(e) => setGeminiModel(e.target.value)}
                 >
-                  <option value="gemini-1.5-pro">Google Gemini 1.5 Pro (Recommended)</option>
-                  <option value="gemini-1.5-flash">Google Gemini 1.5 Flash (Fast)</option>
-                  <option value="gemini-2.0-flash">Google Gemini 2.0 Flash (Experimental)</option>
+                  <option value="gemini-1.5-flash">Google Gemini 1.5 Flash (Recommended - Broad Compatibility)</option>
+                  <option value="gemini-1.5-pro">Google Gemini 1.5 Pro</option>
+                  <option value="gemini-2.0-flash">Google Gemini 2.0 Flash</option>
+                  <option value="gemini-1.5-flash-latest">Google Gemini 1.5 Flash Latest</option>
+                  <option value="gemini-1.5-pro-latest">Google Gemini 1.5 Pro Latest</option>
+                  <option value="gemini-2.0-flash-exp">Google Gemini 2.0 Flash Exp</option>
                 </select>
                 <p className="text-[11px] text-[#64748b]">All enterprise LLM requests resolve this selected model dynamically.</p>
               </div>

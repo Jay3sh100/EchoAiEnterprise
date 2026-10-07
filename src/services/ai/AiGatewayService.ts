@@ -303,36 +303,77 @@ export class AiGatewayService {
   /**
    * Real Test Call for Gemini
    */
-  private static async testGemini(apiKey: string, model: string): Promise<{ ok: boolean; message: string }> {
+  private static async testGemini(apiKey: string, selectedModel: string): Promise<{ ok: boolean; message: string }> {
+    const candidates = Array.from(
+      new Set([
+        selectedModel,
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-pro',
+        'gemini-1.5-flash-latest',
+        'gemini-1.5-pro-latest',
+      ])
+    ).filter(Boolean);
+
+    // Try fetching available models from Google API to prioritize valid supported models
     try {
-      // 1. Try listing models or sending a lightweight test prompt
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: 'Respond with "OK" if connected.' }] }],
-        }),
-      });
+      const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available: string[] = (listData.models || [])
+          .filter((m: any) => m.supportedGenerationMethods?.includes('generateContent'))
+          .map((m: any) => m.name.replace(/^models\//, ''));
 
-      if (!response.ok) {
-        let errDetail = response.statusText;
-        try {
-          const json = await response.json();
-          errDetail = json.error?.message || errDetail;
-        } catch {}
-        return { ok: false, message: `Gemini API test failed (${response.status}): ${errDetail}` };
+        if (available.length > 0) {
+          // Prepend discovered available models
+          for (const av of available) {
+            if (!candidates.includes(av)) {
+              candidates.push(av);
+            }
+          }
+        }
       }
+    } catch {}
 
-      const data = await response.json();
-      const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (answer) {
-        return { ok: true, message: `Successfully connected to Google Gemini (${model})` };
+    let lastErrDetail = '';
+
+    for (const modelToTest of candidates) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelToTest}:generateContent?key=${apiKey}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Respond with "OK" if connected.' }] }],
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (answer) {
+            // Auto-update config model to working model
+            const configs = this.loadConfigs();
+            if (configs['gemini']) {
+              configs['gemini'].model = modelToTest;
+              this.persistConfigs(configs);
+            }
+            return { ok: true, message: `Successfully connected to Google Gemini (${modelToTest})` };
+          }
+        } else {
+          let errDetail = response.statusText;
+          try {
+            const json = await response.json();
+            errDetail = json.error?.message || errDetail;
+          } catch {}
+          lastErrDetail = `(${response.status}): ${errDetail}`;
+        }
+      } catch (err: any) {
+        lastErrDetail = err.message || String(err);
       }
-      return { ok: false, message: 'Gemini returned invalid response format.' };
-    } catch (err: any) {
-      return { ok: false, message: `Network error reaching Google Gemini: ${err.message || err}` };
     }
+
+    return { ok: false, message: `Gemini API test failed ${lastErrDetail}` };
   }
 
   /**
@@ -470,72 +511,98 @@ export class AiGatewayService {
       throw new Error(msg);
     }
 
-    try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${config.model}:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: options?.temperature ?? 0.4,
-            },
-          }),
-          signal: options?.signal,
+    const candidates = Array.from(
+      new Set([
+        config.model,
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-pro',
+        'gemini-1.5-flash-latest',
+        'gemini-1.5-pro-latest',
+      ])
+    ).filter(Boolean);
+
+    let lastError: Error | null = null;
+
+    for (const modelToUse of candidates) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelToUse}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: options?.temperature ?? 0.4,
+              },
+            }),
+            signal: options?.signal,
+          }
+        );
+
+        if (!response.ok) {
+          let errText = response.statusText;
+          try {
+            const json = await response.json();
+            errText = json.error?.message || errText;
+          } catch {}
+          lastError = new Error(`Gemini API error (${response.status}): ${errText}`);
+          continue;
         }
-      );
 
-      if (!response.ok) {
-        let errText = response.statusText;
-        try {
-          const json = await response.json();
-          errText = json.error?.message || errText;
-        } catch {}
-        throw new Error(`Gemini API error (${response.status}): ${errText}`);
+        const data = await response.json();
+        const outputText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const latencyMs = Date.now() - startTime;
+
+        const inputTokens = Math.ceil(prompt.length / 4);
+        const outputTokens = Math.ceil(outputText.length / 4);
+        const estimatedCost = (inputTokens / 1000) * 0.0035 + (outputTokens / 1000) * 0.0105;
+
+        if (config.model !== modelToUse) {
+          const configs = this.loadConfigs();
+          if (configs['gemini']) {
+            configs['gemini'].model = modelToUse;
+            this.persistConfigs(configs);
+          }
+        }
+
+        this.logTelemetry({
+          id: `tel_${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          provider: 'Google Gemini',
+          model: modelToUse,
+          capability,
+          project: options?.projectId || 'Project Alpha',
+          user: options?.user || 'User',
+          inputTokens,
+          outputTokens,
+          estimatedCost,
+          latencyMs,
+          status: 'Success',
+        });
+
+        return outputText;
+      } catch (err: any) {
+        lastError = err;
       }
-
-      const data = await response.json();
-      const outputText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const latencyMs = Date.now() - startTime;
-
-      const inputTokens = Math.ceil(prompt.length / 4);
-      const outputTokens = Math.ceil(outputText.length / 4);
-      const estimatedCost = (inputTokens / 1000) * 0.0035 + (outputTokens / 1000) * 0.0105;
-
-      this.logTelemetry({
-        id: `tel_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        provider: 'Google Gemini',
-        model: config.model,
-        capability,
-        project: options?.projectId || 'Project Alpha',
-        user: options?.user || 'User',
-        inputTokens,
-        outputTokens,
-        estimatedCost,
-        latencyMs,
-        status: 'Success',
-      });
-
-      return outputText;
-    } catch (err: any) {
-      const latencyMs = Date.now() - startTime;
-      this.logTelemetry({
-        id: `tel_${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        provider: 'Google Gemini',
-        model: config.model,
-        capability,
-        project: options?.projectId || 'Project Alpha',
-        user: options?.user || 'User',
-        estimatedCost: 0,
-        latencyMs,
-        status: 'Error',
-        errorMessage: err.message,
-      });
-      throw err;
     }
+
+    this.logTelemetry({
+      id: `tel_${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      provider: 'Google Gemini',
+      model: config.model,
+      capability,
+      project: options?.projectId || 'Global',
+      user: options?.user || 'User',
+      estimatedCost: 0,
+      latencyMs: Date.now() - startTime,
+      status: 'Error',
+      errorMessage: lastError?.message || 'Gemini API call failed',
+    });
+
+    throw lastError || new Error('Gemini API call failed.');
   }
 
   /**
