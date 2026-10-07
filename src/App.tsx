@@ -181,6 +181,7 @@ import { AuthProvider } from './authentication/context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { useAuth } from './authentication/hooks/useAuth'
 import ProtectedRoute from './authentication/components/ProtectedRoute'
+import RoleGuard from './components/common/RoleGuard'
 import LoginPage from './authentication/pages/LoginPage'
 import ForgotPasswordPage from './authentication/pages/ForgotPasswordPage'
 import InvitationPage from './authentication/pages/InvitationPage'
@@ -400,19 +401,72 @@ export default function App() {
             <Route
               path="/dashboard/organization-owner"
               element={
-                <OnboardingGuard>
-                  <OrganizationDashboardPage />
-                </OnboardingGuard>
+                <RoleGuard allowedRoles={['Organization Owner', 'Organization Admin']}>
+                  <OnboardingGuard>
+                    <OrganizationDashboardPage />
+                  </OnboardingGuard>
+                </RoleGuard>
               }
             />
-            <Route path="/dashboard/business-analyst" element={<BusinessAnalystDashboardPage />} />
-            <Route path="/dashboard/product-manager" element={<ProductManagerDashboardPage />} />
-            <Route path="/pm/dashboard" element={<ProjectManagerDashboardPage />} />
-            <Route path="/dashboard/project-manager" element={<Navigate to="/pm/dashboard" replace />} />
-            <Route path="/dashboard/developer" element={<Navigate to="/developer" replace />} />
+            <Route
+              path="/dashboard/business-analyst"
+              element={
+                <RoleGuard allowedRoles={['Business Analyst']}>
+                  <BusinessAnalystDashboardPage />
+                </RoleGuard>
+              }
+            />
+            <Route
+              path="/dashboard/product-manager"
+              element={
+                <RoleGuard allowedRoles={['Product Manager']}>
+                  <ProductManagerDashboardPage />
+                </RoleGuard>
+              }
+            />
+            <Route
+              path="/pm/dashboard"
+              element={
+                <RoleGuard allowedRoles={['Project Manager']}>
+                  <ProjectManagerDashboardPage />
+                </RoleGuard>
+              }
+            />
+            <Route
+              path="/dashboard/project-manager"
+              element={
+                <RoleGuard allowedRoles={['Project Manager']}>
+                  <ProjectManagerDashboardPage />
+                </RoleGuard>
+              }
+            />
             
             {/* Developer Nested Routes */}
-            <Route path="/developer" element={<DeveloperDashboardLayout />}>
+            <Route
+              path="/dashboard/developer"
+              element={
+                <RoleGuard allowedRoles={['Developer']}>
+                  <DeveloperDashboardLayout />
+                </RoleGuard>
+              }
+            >
+              <Route index element={<DeveloperHome />} />
+              <Route path="tasks" element={<DeveloperTasks />} />
+              <Route path="sprint" element={<DeveloperSprint />} />
+              <Route path="requirements" element={<DeveloperRequirements />} />
+              <Route path="technical" element={<DeveloperTechnical />} />
+              <Route path="ai-assistant" element={<DeveloperAIAssistant />} />
+              <Route path="activity" element={<DeveloperActivity />} />
+            </Route>
+
+            <Route
+              path="/developer/*"
+              element={
+                <RoleGuard allowedRoles={['Developer']}>
+                  <DeveloperDashboardLayout />
+                </RoleGuard>
+              }
+            >
               <Route index element={<DeveloperHome />} />
               <Route path="tasks" element={<DeveloperTasks />} />
               <Route path="sprint" element={<DeveloperSprint />} />
@@ -423,7 +477,14 @@ export default function App() {
             </Route>
 
             {/* QA Nested Routes */}
-            <Route path="/dashboard/qa" element={<QADashboardLayout />}>
+            <Route
+              path="/dashboard/qa"
+              element={
+                <RoleGuard allowedRoles={['QA', 'QA Engineer', 'QA Lead', 'Senior QA Engineer']}>
+                  <QADashboardLayout />
+                </RoleGuard>
+              }
+            >
               <Route index element={<QAHome />} />
               <Route path="testing" element={<QATestingCenter />} />
               <Route path="test-cases" element={<QAAITestGenerator />} />
@@ -434,7 +495,14 @@ export default function App() {
             </Route>
 
             {/* Executive Nested Routes */}
-            <Route path="/dashboard/executive" element={<ExecutiveDashboardLayout />}>
+            <Route
+              path="/dashboard/executive"
+              element={
+                <RoleGuard allowedRoles={['Executive']}>
+                  <ExecutiveDashboardLayout />
+                </RoleGuard>
+              }
+            >
               <Route index element={<ExecutiveMissionControl />} />
               <Route path="portfolio" element={<ExecutivePortfolio />} />
               <Route path="forecast" element={<ExecutiveForecast />} />
@@ -443,7 +511,14 @@ export default function App() {
             </Route>
             
             {/* Client Nested Routes */}
-            <Route path="/dashboard/client" element={<ClientDashboardLayout />}>
+            <Route
+              path="/dashboard/client"
+              element={
+                <RoleGuard allowedRoles={['Client']}>
+                  <ClientDashboardLayout />
+                </RoleGuard>
+              }
+            >
               <Route index element={<ClientHome />} />
               <Route path="projects" element={<ClientProjects />} />
               <Route path="meetings" element={<ClientMeetings />} />
